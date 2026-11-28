@@ -5506,6 +5506,7 @@ $('brkrows').onclick=e=>{const b=e.target.closest('[data-r]');if(!b||!score)retu
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);msg.textContent='Salvato nella cartella Download: '+nm}
  $('exp').onclick=()=>{$('expp').hidden=!$('expp').hidden;if(score)$('expms').textContent=score.kind==='mxl'?'MusicXML (.musicxml)':'MuseScore (.mscz)';$('expmsg').textContent=''};
  $('expx').onclick=()=>$('expp').hidden=true;
+ window.__sxPdf=exportPdf; // anteprima: usa l'esportazione di SUONA, non quella dei PDF/foto
  $('exppdf').onclick=async()=>{if(!score)return;$('expmsg').textContent='Preparo il PDF…';try{const r=await exportPdf();$('expmsg').textContent='PDF pronto ('+(r.blob.size/1024<1024?Math.round(r.blob.size/1024)+' KB':(r.blob.size/1048576).toFixed(1)+' MB')+')';await saveBlob(r.blob,r.nm)}catch(e){$('expmsg').textContent='Non riesco a creare il PDF: '+(e.message||e)}};
  $('expms').onclick=async()=>{if(!score||!score.doc)return;$('expmsg').textContent='Preparo il file…';try{const r=exportScoreFile();await saveBlob(r.blob,r.nm)}catch(e){$('expmsg').textContent='Non riesco a creare il file: '+(e.message||e)}};
 }
@@ -5550,7 +5551,7 @@ window.SUONA={
   else RG={a:score.meas[a-1],b:b<n?score.meas[b]:score.end};if(RG)seek(RG.a)},
  exportPanel(){$('expp').hidden=false;setTimeout(refreshPv,60);if(score)$('expms').textContent=score.kind==='mxl'?'MusicXML (.musicxml)':'MuseScore (.mscz)';$('expmsg').textContent=''},
  rec(){$('rec').onclick()},render(){renderSheet()},phone:phoneOn};
-function refreshPv(){if(!score)return;exportPdf(true).then(r=>{$('pvimg').src=r.url;$('pvn').textContent='Grandezza '+Math.round(sz*100)+'% · '+r.n+(r.n===1?' pagina':' pagine')}).catch(e=>{$('pvn').textContent='Anteprima non disponibile'+(e&&e.message?' ('+e.message+')':'')})}
+function refreshPv(){if(!score||!window.__sxPdf)return;window.__sxPdf(true).then(r=>{$('pvimg').src=r.url;$('pvn').textContent='Grandezza '+Math.round(sz*100)+'% · '+r.n+(r.n===1?' pagina':' pagine')}).catch(e=>{$('pvn').textContent='Anteprima non disponibile'+(e&&e.message?' ('+e.message+')':'')})}
 $('pvm').onclick=()=>{setSz(1/1.1);setTimeout(refreshPv,80)};$('pvp').onclick=()=>{setSz(1.1);setTimeout(refreshPv,80)};
 $('fzx').textContent='Esci';
 function phoneOn(){if(phone){exitFs();return}if(!score)return;phone=true;$('stage').classList.add('phone');enterFs();try{window.AndroidApp&&AndroidApp.setLandscape&&AndroidApp.setLandscape(true)}catch(e){}
