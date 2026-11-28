@@ -5158,7 +5158,7 @@ $('sin').addEventListener('click',e=>{
  let best=B.s,bd=1e9;tl.forEach(n=>{if(n.mi===B.mi&&Math.abs(n.x-x)<bd){bd=Math.abs(n.x-x);best=n.s}});
  seek(l2p(best));if(!playing)tapSound(l2p(best));
 });
-let bpr=4,ballOn=true,face='smile';try{if(localStorage.getItem('ss_v3')!=='1'){localStorage.setItem('ss_bpr','4');localStorage.setItem('ss_v3','1')}if(localStorage.getItem('ss_v4')!=='1'){localStorage.setItem('ss_bpr','-1');localStorage.setItem('ss_v4','1')}const v=localStorage.getItem('ss_bpr');bpr=v===null?4:+v;face=localStorage.getItem('ss_face')||(localStorage.getItem('ss_ball')==='0'?'none':'smile');ballOn=face!=='none'}catch(e){}
+let bpr=0,ballOn=true,face='smile';try{if(localStorage.getItem('ss_v3')!=='1'){localStorage.setItem('ss_bpr','4');localStorage.setItem('ss_v3','1')}if(localStorage.getItem('ss_v4')!=='1'){localStorage.setItem('ss_bpr','-1');localStorage.setItem('ss_v4','1')}if(localStorage.getItem('ss_v5')!=='1'){localStorage.setItem('ss_bpr','0');localStorage.setItem('ss_v5','1')}const v=localStorage.getItem('ss_bpr');bpr=v===null?0:+v;face=localStorage.getItem('ss_face')||(localStorage.getItem('ss_ball')==='0'?'none':'smile');ballOn=face!=='none'}catch(e){}
 let spF=1,rgF=1,shH=0;try{spF=+localStorage.getItem('ss_sp')||1;rgF=+localStorage.getItem('ss_rg')||1;shH=+localStorage.getItem('ss_sh')||0}catch(e){}
 const sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};let pt;const later=()=>{clearTimeout(pt);pt=setTimeout(renderSheet,150)};
 const syncP=()=>{$('pz').value=Math.round(sz*100);$('pb').value=Math.round(spF*100);$('pr').value=Math.round(rgF*100);$('ph').value=shH||64;$('sheet').style.height=shH?shH+'vh':''};
