@@ -283,7 +283,7 @@ body.noScore:not(.noBgG) #wrap{--gtrop:.55}
 #phc button:hover,#phc button:active,#phc button:focus-visible{opacity:1}
 body.noScore #phc,.sx #s-stage.fs>#phc,.sx .fscorner,#qRec,#lensBtn{display:none!important}
 .sx #s-stage.phone #sxRow{display:none!important}
-.sx #s-stage.fs #fret{height:auto!important;max-width:100%}.sx #s-stage.fs #fretRow{justify-content:center}.sx #s-stage.fs #fretWrap{overflow:visible}
+.sx #s-stage.fs #fret{height:auto!important}.sx #s-stage.fs #fretRow{justify-content:center}.sx #s-stage.fs #fretWrap{overflow-x:auto}
 /* tema chitarra classica: legno chiaro */
 body.wood{--card:#fffaf1;--soft:#efdfc3;--line:#dcc39a;background:#f7ecd9 repeating-linear-gradient(90deg,rgba(139,90,43,.04) 0 2px,transparent 2px 11px)}
 body.wood header{background:linear-gradient(180deg,#f4e4c6,#ebd3a9)!important;border-bottom:1px solid #d6b685}
@@ -597,7 +597,7 @@ body.sxMode #box,body.sxMode #empty,body.sxMode #lensCv,body.sxMode #key,body.sx
 <div id="panel">
   <div id="grip" title="Trascina per ridimensionare (doppio clic: misura iniziale)"></div>
   <div id="fretRow">
-    <div id="fretSide"><button id="fretPlus" title="Tastiera più grande">＋</button><button id="fretMinus" title="Tastiera più piccola">−</button></div>
+    <div id="fretSide"><button id="fretPlus" title="Manico più grande (anche con due dita sul manico)">＋</button><button id="fretMinus" title="Manico più piccolo (anche con due dita sul manico)">−</button></div>
     <div id="fretWrap"><svg id="fret" viewBox="0 0 1000 236" xmlns="http://www.w3.org/2000/svg"></svg></div>
     <svg id="rhMini" xmlns="http://www.w3.org/2000/svg"><use href="#fretG"/></svg>
   </div>
@@ -4032,7 +4032,8 @@ function drawFret(pos,sel,name,shape){
   for(let s=0;s<6;s++){
     const w=1.2+s*0.55;
     h+='<line x1="'+(NUT-36)+'" y1="'+sy(s)+'" x2="'+(HD?BRIDGE:END)+'" y2="'+sy(s)+'" stroke="'+(s<2?G.s1:G.s2)+'" stroke-width="'+w+'"/>';
-    h+='<text x="4" y="'+(sy(s)+5)+'" font-size="'+(16*Math.min(1.15,k))+'" fill="#5a3518" font-weight="700">'+(s+1)+' '+OPEN_NAME[s]+'</text>';
+    { const nm=OPEN_NAME[s], fz=Math.min(16*Math.min(1.15,k),30/(nm.length*0.62));   // nome della corda: sempre staccato dal manico, qualunque grandezza
+      h+='<text x="'+(NUT-48)+'" y="'+(sy(s)+fz*0.35)+'" font-size="'+fz.toFixed(1)+'" text-anchor="end" fill="#5a3518" font-weight="700">'+nm+'</text>'; }
   }
   let hSel='';
   if(HD) h+='<path id="vib" fill="none" stroke-linecap="round"/>';
@@ -4213,15 +4214,23 @@ function fretLayout(){
     const avail=ph-other-20;
     w=Math.min(cw,avail*VBW/VBH);
     w=Math.max(Math.min(cw,360),w);
-  }else w=S.fretPx||Math.min(Math.max(cw,680),1000);
-  svg.style.width=Math.round(w)+'px';
+  }else w=Math.min(Math.max(cw,680),1000);
+  svg.style.width=Math.round(w*fretK())+'px';
   $('fretFit').classList.toggle('on',!!S.fretFit);
   miniHand();
 }
-function setFretPx(f){const cur=$('fret').getBoundingClientRect().width||680;S.fretFit=false;S.fretPx=Math.max(300,Math.min(2600,Math.round(cur*f)));save();fretLayout();}
+function fretK(){ return Math.max(0.5,Math.min(3,S.fretK||1)); }
+function setFretK(k){ S.fretK=Math.max(0.5,Math.min(3,k)); save(); fretLayout(); fsFret(); applyPanelH(); }
+function setFretPx(f){ setFretK(fretK()*f); }
+// due dita sul manico: ingrandisci / rimpicciolisci (smartphone e tablet)
+(function(){ const fw=$('fretWrap'); let d0=0,k0=1,on=false; const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  fw.addEventListener('touchstart',e=>{ if(e.touches.length===2){ on=true; d0=dist(e.touches)||1; k0=fretK(); e.preventDefault(); } },{passive:false});
+  fw.addEventListener('touchmove',e=>{ if(!on||e.touches.length!==2) return; e.preventDefault(); S.fretK=Math.max(0.5,Math.min(3,k0*dist(e.touches)/d0)); fretLayout(); fsFret(); },{passive:false});
+  fw.addEventListener('touchend',e=>{ if(on&&e.touches.length<2){ on=false; save(); applyPanelH(); } });
+})();
 $('fretMinus').onclick=()=>setFretPx(1/1.15);
 $('fretPlus').onclick=()=>setFretPx(1.15);
-$('fretFit').onclick=()=>{S.fretFit=!S.fretFit;if(!S.fretFit)S.fretPx=null;save();fretLayout();};
+$('fretFit').onclick=()=>{S.fretFit=!S.fretFit;S.fretK=1;save();fretLayout();};
 function applyPanelH(){
   // spartito corto: il pannello riempie lo spazio sotto (niente fasce vuote)
   // spartito lungo: il pannello ha un limite (metà schermo o quanto scelto con la maniglia), ma la tastiera resta sempre intera
@@ -4610,7 +4619,7 @@ function sxShow(ms,chord){
   if(anim) handsChord(fr);
 }
 function fsFret(){ const st=$('s-stage'); if(!st||!st.classList.contains('fs')) return; const sv=$('fret'), vb=sv.viewBox.baseVal, r=(vb&&vb.height)?vb.width/vb.height:4;
-  sv.style.width=Math.round(Math.max(260,Math.min(window.innerWidth-110,Math.min(window.innerHeight*0.32,240)*r)))+'px'; }
+  sv.style.width=Math.round(Math.max(260,Math.min(window.innerWidth-110,Math.min(window.innerHeight*0.32,240)*r))*fretK())+'px'; }
 window.addEventListener('resize',()=>setTimeout(fsFret,60));
 let fretIm=null, fretBusy=false, fretT=0;
 function fretImg(){ const t=performance.now(); if(!fretBusy&&t-fretT>80){ fretT=t; fretBusy=true; const sv=$('fret'), vb=sv.viewBox.baseVal;
@@ -4643,7 +4652,7 @@ window.APP={
     const nz=d=>{ setNameFs((S.nameFs||1)+d); if(SX.on) SUONA.render(); };
     $('nmMinus').onclick=()=>nz(-0.1); $('nmPlus').onclick=()=>nz(0.1); }
   ['quickBar','s-bar','s-ctrl'].forEach(id=>{ const el=$(id); if(!el) return; let t=0, blk=false;
-    el.addEventListener('pointerdown',()=>{ if(!el.classList.contains('vis')&&document.body.classList.contains('isPlaying')) blk=true; el.classList.add('vis'); clearTimeout(t); t=setTimeout(()=>el.classList.remove('vis'),3500); },true);
+    el.addEventListener('pointerdown',()=>{ el.classList.add('vis'); clearTimeout(t); t=setTimeout(()=>el.classList.remove('vis'),3500); },true);
     el.addEventListener('click',e=>{ if(blk){ blk=false; e.stopPropagation(); e.preventDefault(); } },true); });
   const setBgG=v=>{ S.bgG=v; save(); document.body.classList.toggle('noBgG',!v); $('bgOn').classList.toggle('on',v); $('bgOff').classList.toggle('on',!v); };
   setBgG(S.bgG!==false); $('bgOn').onclick=()=>setBgG(true); $('bgOff').onclick=()=>setBgG(false);
@@ -5419,7 +5428,7 @@ function askGuitar(gi){const m=$('gmod');
 ['fzoom','recbar'].forEach(k=>{const el=k==='fzoom'?document.querySelector('.fzoom'):$('recbar');let t=0;const fs=()=>$('stage').classList.contains('fs');
  const show=()=>{el.classList.add('show');clearTimeout(t);t=setTimeout(()=>el.classList.remove('show'),3000)};
  el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')show()});
- el.addEventListener('pointerdown',e=>{if(fs()&&e.pointerType!=='mouse'&&!el.classList.contains('show'))el.dataset.block='1';show()},true);
+ el.addEventListener('pointerdown',()=>show(),true);
  el.addEventListener('click',e=>{if(el.dataset.block){delete el.dataset.block;e.stopPropagation();e.preventDefault()}},true)});
 $('stitle').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
 $('stitle').addEventListener('click',e=>e.stopPropagation());
@@ -5551,7 +5560,7 @@ window.SUONA={
   else RG={a:score.meas[a-1],b:b<n?score.meas[b]:score.end};if(RG)seek(RG.a)},
  exportPanel(){$('expp').hidden=false;setTimeout(refreshPv,60);if(score)$('expms').textContent=score.kind==='mxl'?'MusicXML (.musicxml)':'MuseScore (.mscz)';$('expmsg').textContent=''},
  rec(){$('rec').onclick()},render(){renderSheet()},phone:phoneOn};
-function refreshPv(){if(!score||!window.__sxPdf)return;window.__sxPdf(true).then(r=>{$('pvimg').src=r.url;$('pvn').textContent='Grandezza '+Math.round(sz*100)+'% · '+r.n+(r.n===1?' pagina':' pagine')}).catch(e=>{$('pvn').textContent='Anteprima non disponibile'+(e&&e.message?' ('+e.message+')':'')})}
+function refreshPv(){if(!score||!window.__sxPdf)return;window.__sxPdf(true).then(r=>{if(!r||!r.url)throw new Error('anteprima vuota');$('pvimg').src=r.url;$('pvn').textContent='Grandezza '+Math.round(sz*100)+'% · '+r.n+(r.n===1?' pagina':' pagine')}).catch(e=>{$('pvn').textContent='Anteprima non disponibile'+(e&&e.message?' ('+e.message+')':'')})}
 $('pvm').onclick=()=>{setSz(1/1.1);setTimeout(refreshPv,80)};$('pvp').onclick=()=>{setSz(1.1);setTimeout(refreshPv,80)};
 $('fzx').textContent='Esci';
 function phoneOn(){if(phone){exitFs();return}if(!score)return;phone=true;$('stage').classList.add('phone');enterFs();try{window.AndroidApp&&AndroidApp.setLandscape&&AndroidApp.setLandscape(true)}catch(e){}
