@@ -5146,7 +5146,7 @@ function initAudio(){
  const cv=actx.createConvolver(),ir=actx.createBuffer(2,actx.sampleRate*2,actx.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)}cv.buffer=ir;const wet=actx.createGain();wet.gain.value=.22;master.connect(cv);cv.connect(wet).connect(comp);
  noiseBuf=actx.createBuffer(1,actx.sampleRate,actx.sampleRate);const c=noiseBuf.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;
 }
-function pg(p){if(!p.g){p.g=actx.createGain();p.g.connect(master)}p.g.gain.value=p.mute?0:p.vol*(typeof micOn!=='undefined'&&micOn&&micGtr(p)?.1:1);return p.g}
+function pg(p){if(!p.g){p.g=actx.createGain();p.g.connect(master)}p.g.gain.value=p.mute?0:p.vol*(typeof micOn!=='undefined'&&micOn&&micGtr(p)?(micMine().length?0:.1):1);return p.g}
 function src(n,t,end){n.start(t);n.stop(end);srcs.add(n);n.onended=()=>srcs.delete(n);return n}
 function osc(type,f,t,end,dest,vib){const o=actx.createOscillator();o.type=type;o.frequency.value=f;
  if(vib){const l=actx.createOscillator(),lg=actx.createGain();l.frequency.value=5.5;lg.gain.value=f*vib;l.connect(lg).connect(o.frequency);src(l,t,end)}
@@ -5803,8 +5803,9 @@ function micPitch(b0,sr0){ // YIN: altezza della nota che arriva dal microfono (
  return 69+12*Math.log2(sr/x/440)}
 function micMark(n,v){if(!n.el)return;n.el.classList.toggle('micok',v==='ok');n.el.classList.toggle('micko',v==='ko')}
 function micClear(){micRes.clear();micHit=[];tl&&tl.forEach(n=>{if(n.el)n.el.classList.remove('micok','micko')})}
-function micJudged(){const g=new Set();parts.forEach((p,i)=>{if(/chit|basso/.test(p.inst||''))g.add(i)});return n=>!g.size||g.has(n.pi)}
-function micGtr(p){const any=parts.some(q=>/chit|basso/.test(q.inst||''));return !any||/chit|basso/.test(p.inst||'')}
+function micMine(){const G=[];parts.forEach((p,i)=>{if(/chit|basso/.test(p.inst||''))G.push(i)});const S=G.filter(i=>parts[i].show!==false);return S.length?S:G}   // la chitarra scelta all'apertura del brano
+function micJudged(){const g=new Set(micMine());return n=>!g.size||g.has(n.pi)}
+function micGtr(p){const g=micMine();return g.length?g.includes(parts.indexOf(p)):true}
 function micVol(){parts.forEach(p=>{if(p.g)pg(p)})}
 function micTick(){
  if(!micOn||!micAn||!score)return;
@@ -5833,7 +5834,7 @@ async function micToggle(){
  try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
  catch(e){window.centerNote&&centerNote('🎤 Microfono non disponibile','Permetti l\'accesso al microfono e riprova',4000);return false}
  const s=actx.createMediaStreamSource(micStream);micAn=actx.createAnalyser();micAn.fftSize=2048;s.connect(micAn);micBuf=new Float32Array(2048);
- micOn=true;micTl=null;micClear();micVol();   // la chitarra principale dell'app suona molto piano (10%), così il microfono sente te
+ micOn=true;micTl=null;micClear();micVol();   // la chitarra scelta all'apertura va a volume 0: suoni tu e il microfono sente solo te
  document.body.classList.add('micOn');document.querySelectorAll('.micLbl').forEach(e=>e.textContent='Ti ascolto…');micT=setInterval(micTick,40);
  window.centerNote&&centerNote('🎤 Microfono attivato','Premi ▶ e suona: note giuste verdi, mancate rosse',3200);return true}
 window.SUONA={
