@@ -21,7 +21,6 @@ header{background:var(--main);color:#fff;padding:.5rem .6rem;display:flex;flex-w
 header h1{font-size:1.45rem;margin:0;font-weight:800;white-space:nowrap}
 .ttl{display:flex;flex-direction:column;margin:0 .5rem 0 .1rem;line-height:1.15}
 #copyEmpty{display:none}
-body.noScore #hOpen,body.noScore #myBtn,body.noScore #linkBtn{display:none!important}
 body.noScore #copyEmpty{display:block;position:fixed;left:0;right:0;bottom:.6rem;text-align:center;font-size:.8rem;opacity:.7}
 .copy{font-size:.65rem;opacity:.8;white-space:nowrap;margin-left:1.6rem}
 button,select,.btn,input{font:inherit}
@@ -85,6 +84,7 @@ body.erasing #ov,body.erasing #marker,body.erasing #ball{visibility:hidden}
 #fretRow{position:relative}
 #rhMini{display:none;position:absolute;right:0;background:#d9a866;border-left:3px solid var(--acc);border-radius:.4rem 0 0 .4rem;box-shadow:-3px 0 8px rgba(0,0,0,.25);pointer-events:none}
 #fret{width:680px;height:auto;display:block;margin:0;touch-action:manipulation}
+body.d3p #fretWrap{perspective:var(--camP,850px);perspective-origin:24% 45%;padding:10px 0 16px}body.d3p #fret{transform:rotateX(var(--camX,24deg)) rotateY(var(--camY,0deg)) rotateZ(var(--camZ,0deg));transform-origin:24% 55%;transition:transform .12s linear}body.d3p.camDrag #fret{transition:none}#fretSide .cam3{display:none}body.d3p #fretSide .cam3{display:block}#fretSide #camBtn.on{background:var(--main);color:#fff}body.camOn #fretWrap{touch-action:none;cursor:grab;outline:2px dashed var(--acc);outline-offset:-2px;border-radius:10px}
 #grip{height:16px;margin:-8px -10px 2px;cursor:ns-resize;display:flex;justify-content:center;align-items:center;touch-action:none;user-select:none}
 #grip::before{content:'';width:56px;height:6px;border-radius:3px;background:var(--line)}
 #grip:hover::before{background:var(--acc)}
@@ -367,6 +367,30 @@ body.isPlaying .sx #s-stage.fs #s-ctrl{display:flex!important}
 .sx #s-stage.fs #sxRow{flex:1 1 100%;order:1}.sx #s-stage.fs #s-brkhint{flex:none;margin:0;max-height:30vh;overflow:auto}
 #sxLib .box{margin:.6rem 0 0}
 body.sxMode #box,body.sxMode #empty,body.sxMode #lensCv,body.sxMode #key,body.sxMode #ctrl,body.sxMode #rhythm,body.sxMode #meterSel,body.sxMode #soundBtn,body.sxMode #ovBtn,body.sxMode #lensBtn,body.sxMode #measPick,body.sxMode #mErase,body.sxMode #mMove,body.sxMode #mNames,body.sxMode .nsz,body.sxMode #recBar,body.sxMode #addPageBtn,body.sxMode #pageBtn,body.sxMode #eraseBtn,body.sxMode #moveBtn{display:none!important}
+
+/* intestazione: titolo al centro, impostazioni e tema in alto a destra; sotto solo Apri, Brani, Link, A− A+, zoom */
+header{position:relative;justify-content:center;row-gap:.45rem}
+header .ttl{flex:1 0 100%;order:-1;align-items:center;text-align:center;margin:0;padding:0 6.2rem;box-sizing:border-box}
+header .ttl h1{overflow:hidden;text-overflow:ellipsis;font-size:1.42rem!important;letter-spacing:.01em}
+header #thBtn,header #setBtn{position:absolute;top:.45rem;width:2.5rem;height:2.5rem;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
+header #setBtn{right:.6rem}header #thBtn{right:3.4rem}
+/* la riga del titolo è alta quanto le icone: la riga sotto non ci va mai addosso */
+header .ttl{min-height:2.5rem;justify-content:center}header #thBtn,header #setBtn{top:.5rem!important}
+@media (max-width:560px){header{gap:.25rem;padding:.4rem .4rem .5rem}header .ttl{padding:0 5.4rem}header .ttl h1{font-size:1.28rem!important}header .ttl{min-height:2.1rem}header #thBtn,header #setBtn{top:.45rem!important;width:2.1rem!important;height:2.1rem!important}
+ header #thBtn,header #setBtn{top:.2rem;width:2rem;height:2rem}header #setBtn{right:.4rem}header #thBtn{right:2.9rem}
+ header .btn,header>button:not(#thBtn):not(#setBtn),header .seg2 button{padding:.38rem .45rem!important;font-size:.82rem}
+ header .seg2 button svg,header .btn svg,header>button svg{width:1.05em;height:1.05em}}
+body header #hOpen,body header #myBtn,body header #linkBtn{display:inline-flex!important;align-items:center}
+header #key,header #addPageBtn,header #pageInfo,header #pageBtn,header #eraseBtn,header #moveBtn{display:none!important}
+
+/* barra ▶ ⏸ ⏹ più sottile */
+#quickBar{padding:.22rem .6rem!important;margin-top:.1rem!important;margin-bottom:.25rem!important}
+#quickBar #qPlayGrp{gap:.35rem}
+#quickBar #qPlayGrp button{width:2.05rem!important;height:2.05rem!important;font-size:.8rem!important;border-width:1.5px!important}
+#quickBar #qPlayGrp #qPlay{width:2.4rem!important;height:2.4rem!important;font-size:1rem!important}
+body.isPlaying #quickBar:not(.show) #qPlayGrp button{width:1.9rem!important;height:1.9rem!important;font-size:.75rem!important}
+body.isPlaying #quickBar:not(.show) #qPlayGrp #qPlay{width:2.2rem!important;height:2.2rem!important;font-size:.9rem!important}
+body.isPlaying #quickBar:not(.show){padding:.1rem .6rem!important}
 </style>
 <style>
 .sx *{box-sizing:border-box;min-width:0}
@@ -422,6 +446,15 @@ body.sxMode #box,body.sxMode #empty,body.sxMode #lensCv,body.sxMode #key,body.sx
 .sx .stitle:focus{background:color-mix(in srgb,var(--sun) 25%,transparent);white-space:normal}
 .sx .stitle:empty{display:none}
 .sx .ssheet svg{display:block}
+.sx .ssheet.page{background:#c9ccd3!important}
+.sx .ssheet.page .in{background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.18),0 10px 28px rgba(0,0,0,.22);margin:14px auto 22px;border-radius:2px}
+.sx .ssheet.page.sty-lavagna .in,.sx .ssheet.page.sty-neon .in,.sx .ssheet.page.sty-antico .in,.sx .ssheet.page.sty-cartoon .in,.sx .ssheet.page.sty-pastello .in{background:var(--paper)}
+.sx .shead{position:absolute;left:0;right:0;top:0;pointer-events:none;color:var(--note);z-index:1}
+.sx .shead span{position:absolute;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.sx .shead .sub{left:8%;right:8%;text-align:center;font-style:italic;opacity:.85}
+.sx .shead .cmp{text-align:right;font-family:Georgia,serif}
+.sx .shead .lyr,.sx .shead .prt{text-align:left;font-family:Georgia,serif}
+.sx .shead .cpy{left:6%;right:6%;text-align:center;opacity:.65}
 .sx .cur{position:absolute;width:6px;margin-left:-3px;border-radius:6px;background:color-mix(in srgb,var(--acc) 55%,transparent);box-shadow:0 0 14px var(--acc);pointer-events:none;display:none}
 .sx .mbox{position:absolute;border-radius:14px;background:color-mix(in srgb,var(--mhl) 35%,transparent);mix-blend-mode:multiply;pointer-events:none;display:none}
 .sx .ball{position:absolute;width:30px;height:30px;margin:2px 0 0 -12px}
@@ -558,7 +591,7 @@ body.sxMode #box,body.sxMode #empty,body.sxMode #lensCv,body.sxMode #key,body.sx
 </head>
 <body class="noScore">
 <header>
-  <div class="ttl"><h1><svg class="gtr" viewBox="0 0 40 40" width="1.2em" height="1.2em" style="vertical-align:-.22em" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(42 20 20) translate(10 0)"><rect x="6.6" y="0.6" width="6.8" height="7.4" rx="1.3" fill="#4a2a10"/><rect x="8" y="1.8" width="1.3" height="5" rx=".6" fill="#1e1208"/><rect x="10.7" y="1.8" width="1.3" height="5" rx=".6" fill="#1e1208"/><circle cx="5.6" cy="2.8" r=".9" fill="#ddd"/><circle cx="5.6" cy="5.6" r=".9" fill="#ddd"/><circle cx="14.4" cy="2.8" r=".9" fill="#ddd"/><circle cx="14.4" cy="5.6" r=".9" fill="#ddd"/><rect x="8.4" y="7.6" width="3.2" height="14" fill="#5a3415"/><path d="M10 17.2c3.6 0 6.3 2.4 6.3 5.4 0 1.6-.8 2.7-.8 3.6 0 1.3 2.8 2.6 2.8 6.3 0 4.2-3.7 7.1-8.3 7.1s-8.3-2.9-8.3-7.1c0-3.7 2.8-5 2.8-6.3 0-.9-.8-2-.8-3.6 0-3 2.7-5.4 6.3-5.4z" fill="#e0a458" stroke="#7a4a1c" stroke-width=".9"/><circle cx="10" cy="25.2" r="2.9" fill="none" stroke="#7a4a1c" stroke-width=".7"/><circle cx="10" cy="25.2" r="2.2" fill="#2a170a"/><rect x="6.4" y="32" width="7.2" height="1.8" rx=".6" fill="#4a2a10"/><g stroke="#f4ead8" stroke-width=".28"><line x1="9" y1="1" x2="9" y2="32.6"/><line x1="10" y1="1" x2="10" y2="32.6"/><line x1="11" y1="1" x2="11" y2="32.6"/></g></g></svg> Spartito → Chitarra</h1></div>
+  <div class="ttl"><h1><svg class="gtr" viewBox="0 0 48 48" width="1.6em" height="1.6em" style="vertical-align:-.42em;margin-right:.1em" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="gtB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6cf8e"/><stop offset=".55" stop-color="#e2a85c"/><stop offset="1" stop-color="#b8742f"/></linearGradient><linearGradient id="gtN" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4a22"/><stop offset="1" stop-color="#4e2c12"/></linearGradient></defs><g transform="rotate(40 24 24)"><path d="M24 23.5c-4.6 0-7.4 2.6-7.4 6.1 0 1.9.9 3.1.9 4.4 0 1.5-1.6 2.6-1.6 5.2C15.9 43.2 19.4 46 24 46s8.1-2.8 8.1-6.8c0-2.6-1.6-3.7-1.6-5.2 0-1.3.9-2.5.9-4.4 0-3.5-2.8-6.1-7.4-6.1z" fill="url(#gtB)" stroke="#8a4f1c" stroke-width="1.1"/><circle cx="24" cy="32.6" r="2.9" fill="#2b1608"/><circle cx="24" cy="32.6" r="3.9" fill="none" stroke="#8a4f1c" stroke-width=".8"/><rect x="21.6" y="40.2" width="4.8" height="1.6" rx=".6" fill="#4e2c12"/><rect x="22.6" y="5.5" width="2.8" height="23" rx=".9" fill="url(#gtN)"/><path d="M21.6 1.2h4.8l.5 5.4h-5.8z" fill="#5a3416"/><g fill="#e9e1cf"><circle cx="20.6" cy="2.6" r=".85"/><circle cx="20.6" cy="5" r=".85"/><circle cx="27.4" cy="2.6" r=".85"/><circle cx="27.4" cy="5" r=".85"/></g><g stroke="#fff6e3" stroke-width=".35" opacity=".9"><path d="M23.3 6.6V41"/><path d="M24 6.6V41"/><path d="M24.7 6.6V41"/></g></g></svg> Lettore spartiti</h1></div>
   <span class="grp hplay"><button id="hPlay" title="Play / Pausa" class="hp-main">▶</button><button id="hStop" title="Stop">⏹</button></span>
   <label class="btn" id="hOpen">📂 Apri<input type="file" id="file" accept="application/pdf,image/*,.musicxml,.xml,.mxl,.mscz,.mscx,.musx" multiple></label>
   <button id="myBtn" title="Apri l'elenco dei miei brani (cartella Mega)">🎼 Brani</button>
@@ -583,12 +616,12 @@ body.sxMode #box,body.sxMode #empty,body.sxMode #lensCv,body.sxMode #key,body.sx
   <div id="empty">
     <h2>Dallo spartito alle dita</h2>
     <p>Apri un <b>PDF</b>, una <b>foto</b> o un file <b>MuseScore / MusicXML</b>: vedi dove mettere le dita sulla chitarra e ascolti il brano con tutti gli strumenti.</p>
-    <label class="btn big">📂 Apri spartito<input type="file" id="file2" accept="application/pdf,image/*,.musicxml,.xml,.mxl,.mscz,.mscx,.musx" multiple></label>
     <button class="big" id="myBtn2">🎼 I miei brani</button>
+    <label class="btn big">📂 Apri spartito<input type="file" id="file2" accept="application/pdf,image/*,.musicxml,.xml,.mxl,.mscz,.mscx,.musx" multiple></label>
     <button class="big alt" id="linkBtn2">🔗 Apri da un link</button>
     <button class="big alt" id="demoBtn2" style="display:none">Prova con un esempio</button>
   </div>
-  <div id="copyEmpty">Copyright © Ignazio Paolicelli</div>
+  <div id="copyEmpty"></div>
   <canvas id="lensCv"></canvas>
   <div id="box"><canvas id="cv"></canvas><svg id="ov" preserveAspectRatio="none"></svg><div id="marker"><span id="mlabel"></span></div><div id="ball"></div><div id="selRect"></div><canvas id="selFloat"></canvas><button id="selDel" title="Cancella l'area selezionata (tasto Canc)">✕</button></div>
   <div class="sx" id="sxMain" hidden></div>
@@ -597,7 +630,7 @@ body.sxMode #box,body.sxMode #empty,body.sxMode #lensCv,body.sxMode #key,body.sx
 <div id="panel">
   <div id="grip" title="Trascina per ridimensionare (doppio clic: misura iniziale)"></div>
   <div id="fretRow">
-    <div id="fretSide"><button id="fretPlus" title="Manico più grande (anche con due dita sul manico)">＋</button><button id="fretMinus" title="Manico più piccolo (anche con due dita sul manico)">−</button></div>
+    <div id="fretSide"><button id="fretPlus" title="Manico più grande (anche con due dita sul manico)">＋</button><button id="fretMinus" title="Manico più piccolo (anche con due dita sul manico)">−</button><button id="camBtn" class="cam3" title="Gira la visuale: trascina il manico con un dito">🎥</button><button id="camReset" class="cam3" title="Visuale iniziale">⟲</button></div>
     <div id="fretWrap"><svg id="fret" viewBox="0 0 1000 236" xmlns="http://www.w3.org/2000/svg"></svg></div>
     <svg id="rhMini" xmlns="http://www.w3.org/2000/svg"><use href="#fretG"/></svg>
   </div>
@@ -650,7 +683,7 @@ body.sxMode #box,body.sxMode #empty,body.sxMode #lensCv,body.sxMode #key,body.sx
     <span id="fretTools"><button id="pdfBtn" title="Esporta lo spartito in PDF con i nomi delle note">📄 Esporta PDF</button><button id="imgBtn" title="Esporta lo spartito come immagine con i nomi delle note">🖼 Esporta immagine</button><button id="namesBtn" title="Scrivi il nome di ogni nota sotto il pentagramma">🔤 Nomi note</button><span class="nsz"><button id="nfMinus" title="Nomi più piccoli">A−</button><button id="nfPlus" title="Nomi più grandi">A+</button></span><button id="fretFit" title="Adatta la tastiera allo spazio">Adatta</button></span></div>
   <div id="msg"></div>
   <div id="nmBar"><span class="qL">🔤 Nomi delle note</span><span class="seg"><button data-nm="off" title="Nessun nome sotto il pentagramma">No</button><button data-nm="notes" title="Il nome di ogni nota">Note</button><button data-nm="mixer" title="Le note e, dove c'è un accordo, la sigla">Note+Accordi</button><button data-nm="chords" title="Solo le sigle degli accordi">Accordi</button></span></div>
-  <footer id="copyFoot" style="text-align:center;font-size:.8rem;opacity:.7;padding:1rem 0 .4rem">Copyright © Ignazio Paolicelli</footer>
+  <footer id="copyFoot" style="text-align:center;font-size:.8rem;opacity:.7;padding:1rem 0 .4rem"></footer>
 </div>
 
 <!-- finestra: porzione del manico -->
@@ -743,6 +776,7 @@ body.sxMode #box,body.sxMode #empty,body.sxMode #lensCv,body.sxMode #key,body.sx
   <div class="chips"><button class="chip" id="qbDown">Sotto il manico</button><button class="chip" id="qbUp">Sopra il manico</button></div>
   <h4>🎸 Stile della chitarra</h4>
   <div class="chips" id="gstyRow"></div>
+  <div class="chips" id="d3Row" hidden><button class="chip" data-d="0">Piatto</button><button class="chip" data-d="1">Rilievo</button><button class="chip" data-d="2">3D gioco (visuale girevole)</button></div>
   <div hidden>
   <h4>🔉 Indicazioni di volume e tempo (p, mf, f, cresc., dim., rall.)</h4>
   <div class="chips"><button class="chip" id="dynOn">Seguile nella riproduzione</button><button class="chip" id="dynOff">Ignorale</button></div>
@@ -834,7 +868,7 @@ body.sxMode #box,body.sxMode #empty,body.sxMode #lensCv,body.sxMode #key,body.sx
  <label id="s-phl">Altezza riquadro<input type="range" id="s-ph" min="30" max="95"></label>
 </div></details>
 <div class="box brkhint" id="s-brkhint" hidden><b>A capo manuale</b><span class="note">Scegli quante battute mettere in ogni rigo, oppure tocca una battuta nello spartito per mandarla a capo (la prima di un rigo la riporta su). I righi dopo seguono «Battute per riga».</span><div id="s-brkrows"></div><div class="pre"><button id="s-brkok">Fatto</button><button id="s-brkr">Ripristina</button></div></div>
-<div id="s-stage"><button class="fscorner" id="s-fsc" aria-label="Schermo intero" title="Schermo intero"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><div class="ssheet" id="s-sheet"><div class="in" id="s-sin"><div class="stitle" id="s-stitle" contenteditable="true" spellcheck="false" title="Tocca per modificare il titolo"></div><div id="s-svg"></div><div class="mbox" id="s-mbox"></div><div class="cur" id="s-cur"><canvas class="ball" id="s-ball" width="56" height="56"></canvas></div></div></div>
+<div id="s-stage"><button class="fscorner" id="s-fsc" aria-label="Schermo intero" title="Schermo intero"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><div class="ssheet page" id="s-sheet"><div class="in" id="s-sin"><div class="stitle" id="s-stitle" contenteditable="true" spellcheck="false" title="Tocca per modificare il titolo"></div><div id="s-svg"></div><div class="mbox" id="s-mbox"></div><div class="cur" id="s-cur"><canvas class="ball" id="s-ball" width="56" height="56"></canvas></div></div></div>
 <div class="fret" id="s-fret"></div>
 <div class="fzoom"><button id="s-fzrec" aria-label="Registra schermo" title="Registra schermo"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="#fff"/></svg></button><button id="s-fzo" aria-label="Rimpicciolisci spartito">−</button><button id="s-fzi" aria-label="Ingrandisci spartito">+</button><button id="s-fzx" aria-label="Esci dallo schermo intero" title="Esci dallo schermo intero"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7"/></svg></button></div>
 <div class="bar" id="s-bar"><details class="fsset" id="s-fsset"><summary>Impostazioni</summary><div id="s-fssetin"></div></details><button id="s-fsm">Meno comandi</button><button id="s-fsx">Esci</button></div></div>
@@ -853,7 +887,7 @@ body.sxMode #box,body.sxMode #empty,body.sxMode #lensCv,body.sxMode #key,body.sx
  <div id="s-parts"></div>
  <p class="note">Tocca una nota dello spartito per far partire la musica da lì. Legge MuseScore (.mscz, .mscx) e MusicXML (.musicxml, .mxl, .xml), esportabile da Finale, Sibelius e Dorico. I ritornelli (anche con 1ª e 2ª volta) vengono eseguiti.</p>
 </div></details>
-<footer>Copyright © Ignazio Paolicelli</footer>
+<footer></footer>
 </div>
 </div>
 <div id="toast"></div>
@@ -3265,7 +3299,7 @@ function recTitle(g,w,h,fnt,al){
   if(n.comp) g.fillText(n.comp,w/2,h*0.58);
   if(n.part) g.fillText('🎸 '+n.part,w/2,h*(n.comp?0.68:0.58));
   g.fillStyle=S.acc; g.fillRect(w*0.35,h*0.8,w*0.3,Math.max(4,h*0.008));
-  g.fillStyle='#fff'; g.font='500 '+Math.round(h*0.035)+'px '+fnt; g.globalAlpha=al*.75; g.fillText('Spartito → Chitarra · © Ignazio Paolicelli',w/2,h*0.88);
+  g.fillStyle='#fff'; g.font='500 '+Math.round(h*0.035)+'px '+fnt; g.globalAlpha=al*.75; g.fillText('Lettore spartiti',w/2,h*0.88);
   g.restore();
 }
 function recStart(){
@@ -4007,15 +4041,32 @@ function drawFret(pos,sel,name,shape){
   let h='<defs><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+G.nk[0]+'"/><stop offset="1" stop-color="'+G.nk[1]+'"/></linearGradient>'+
     '<linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+mix(A,'#ffffff',.25)+'"/><stop offset="1" stop-color="'+mix(A,'#000000',.3)+'"/></linearGradient></defs>';
   const fill=S.style==='grad'?'url(#dg)':A;
+  const D3=S.d3!==0;   // effetto 3D (rilievo): luci e ombre, il disegno del manico resta identico
+  if(D3) h+='<defs><linearGradient id="nk3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".16" stop-color="#fff" stop-opacity=".08"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>'+
+    '<linearGradient id="tp3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>'+
+    '<radialGradient id="sp3" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="#fff" stop-opacity=".18"/><stop offset=".68" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient>'+
+    '<radialGradient id="hl3"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>'+
+    '<radialGradient id="in3" cx=".4" cy=".35"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>'+
+    
+    '</defs>';
+  const SPH=(cx,cy,r)=>D3?'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="url(#sp3)" pointer-events="none"/>':'';
+  const NF='', SHD=(cx,cy,r)=>D3?'<circle cx="'+(cx+1.5)+'" cy="'+(cy+3.5)+'" r="'+r+'" fill="#000" opacity=".28"/>':'';
   if(HD){ // cassa della chitarra con la buca: qui pizzica la mano destra
     const yb=TOPY+GAP*5;
     h+='<defs><linearGradient id="tp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="'+G.tp[0]+'"/><stop offset="1" stop-color="'+G.tp[1]+'"/></linearGradient>'+
       '<filter id="hsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="2" dy="3" stdDeviation="2.5" flood-opacity=".35"/></filter></defs>';
     h+='<path d="M'+(END+30)+' '+(TOPY-60)+' Q'+(END+50)+' '+(TOPY-88)+' '+(END+170)+' '+(TOPY-88)+' L'+VBW+' '+(TOPY-88)+' L'+VBW+' '+(yb+88)+' L'+(END+170)+' '+(yb+88)+' Q'+(END+50)+' '+(yb+88)+' '+(END+30)+' '+(yb+60)+'Z" fill="url(#tp)"/>';
-    h+='<circle cx="'+(END+125)+'" cy="'+(TOPY+GAP*2.5)+'" r="80" fill="none" stroke="'+G.ro+'" stroke-width="5"/><circle cx="'+(END+125)+'" cy="'+(TOPY+GAP*2.5)+'" r="68" fill="'+G.hole+'"/>';
-    h+='<rect x="'+(BRIDGE-10)+'" y="'+(TOPY-22)+'" width="20" height="'+(GAP*5+44)+'" rx="4" fill="'+G.br+'"/>';
+    if(D3){ const m=h.match(/<path d="([^"]+)" fill="url\(#tp\)"/); if(m) h+='<path d="'+m[1]+'" fill="url(#tp3)" pointer-events="none"/>'; }
+    h+='<circle cx="'+(END+125)+'" cy="'+(TOPY+GAP*2.5)+'" r="80" fill="none" stroke="'+G.ro+'" stroke-width="5"/><circle cx="'+(END+125)+'" cy="'+(TOPY+GAP*2.5)+'" r="68" fill="'+G.hole+'"/>'+(D3?'<circle cx="'+(END+125)+'" cy="'+(TOPY+GAP*2.5)+'" r="68" fill="url(#hl3)"/>':'');
+    h+='<rect x="'+(BRIDGE-10)+'" y="'+(TOPY-22)+'" width="20" height="'+(GAP*5+44)+'" rx="4" fill="'+G.br+'"'+NF+'/>';
   }
+  if(D3) h+='<rect x="'+(NUT+3)+'" y="'+(TOPY-7)+'" width="'+(END-NUT+(HD?24:0))+'" height="'+(GAP*5+28)+'" rx="6" fill="#000" opacity=".2"/>';   // ombra leggera (senza sfocatura)
   h+='<rect x="'+NUT+'" y="'+(TOPY-14)+'" width="'+(END-NUT+(HD?24:0))+'" height="'+(GAP*5+28)+'" rx="4" fill="url(#wd)"/>';
+  { const x2=END+(HD?24:0), yT=TOPY-14, yB=TOPY+GAP*5+14; let gd='';
+    [[.12,6],[.27,-5],[.41,4],[.58,-6],[.73,5],[.88,-4]].forEach(([k,a],i)=>{ const y=yT+(yB-yT)*k; gd+='M'+NUT+' '+y.toFixed(1)+' C'+(NUT+260)+' '+(y+a)+' '+(NUT+520)+' '+(y-a)+' '+x2+' '+(y+a*.4).toFixed(1); });
+    h+='<path d="'+gd+'" fill="none" stroke="#000" stroke-opacity=".13" stroke-width="1.3"/>';
+    h+='<line x1="'+NUT+'" y1="'+(yT+1.5)+'" x2="'+x2+'" y2="'+(yT+1.5)+'" stroke="'+G.nut+'" stroke-opacity=".75" stroke-width="3"/><line x1="'+NUT+'" y1="'+(yB-1.5)+'" x2="'+x2+'" y2="'+(yB-1.5)+'" stroke="'+G.nut+'" stroke-opacity=".75" stroke-width="3"/>'; }
+  if(D3) h+='<rect x="'+NUT+'" y="'+(TOPY-14)+'" width="'+(END-NUT+(HD?24:0))+'" height="'+(GAP*5+28)+'" rx="4" fill="url(#nk3)" pointer-events="none"/>';
   // porzione del manico
   if(!whole){
     const x1=z.from<=1?NUT-44:fx(z.from-1), x2=fx(z.to);
@@ -4023,28 +4074,31 @@ function drawFret(pos,sel,name,shape){
     h+='<rect x="'+x1+'" y="'+(TOPY-20)+'" width="'+(x2-x1)+'" height="'+(GAP*5+40)+'" rx="8" fill="'+ZC+'" opacity=".25"/>';
     h+='<rect x="'+x1+'" y="'+(TOPY-20)+'" width="'+(x2-x1)+'" height="'+(GAP*5+40)+'" rx="8" fill="none" stroke="'+ZC+'" stroke-width="4"/>';
   }
-  for(const f of [3,5,7,9]){const cx=(fx(f-1)+fx(f))/2;h+='<circle cx="'+cx+'" cy="'+(TOPY+GAP*2.5)+'" r="8" fill="'+G.dot+'" opacity=".85"/>';}
-  {const cx=(fx(11)+fx(12))/2;h+='<circle cx="'+cx+'" cy="'+(TOPY+GAP*1.5)+'" r="8" fill="'+G.dot+'" opacity=".85"/><circle cx="'+cx+'" cy="'+(TOPY+GAP*3.5)+'" r="8" fill="'+G.dot+'" opacity=".85"/>';}
+  { const pearl=(cx,cy)=>'<circle cx="'+cx+'" cy="'+cy+'" r="9" fill="'+G.dot+'" opacity=".92"/><circle cx="'+(cx-2.6)+'" cy="'+(cy-2.8)+'" r="3.4" fill="#fff" opacity=".7"/>';   // segni solo al 7° e al 12° tasto
+    h+=pearl((fx(6)+fx(7))/2,TOPY+GAP*2.5); const c12=(fx(11)+fx(12))/2; h+=pearl(c12,TOPY+GAP*1.5)+pearl(c12,TOPY+GAP*3.5); }
   h+='<rect x="'+(NUT-6)+'" y="'+(TOPY-14)+'" width="8" height="'+(GAP*5+28)+'" fill="'+G.nut+'"/>';
-  for(let f=1;f<=NFRETS;f++){const x=fx(f);h+='<line x1="'+x+'" y1="'+(TOPY-14)+'" x2="'+x+'" y2="'+(TOPY+GAP*5+14)+'" stroke="'+G.fr+'" stroke-width="3"/>';
+  if(D3) h+='<rect x="'+(NUT+2)+'" y="'+(TOPY-14)+'" width="4" height="'+(GAP*5+28)+'" fill="#000" opacity=".3"/><rect x="'+(NUT-6)+'" y="'+(TOPY-14)+'" width="2.5" height="'+(GAP*5+28)+'" fill="#fff" opacity=".7"/>';
+  for(let f=1;f<=NFRETS;f++){const x=fx(f);h+='<line x1="'+x+'" y1="'+(TOPY-14)+'" x2="'+x+'" y2="'+(TOPY+GAP*5+14)+'" stroke="'+G.fr+'" stroke-width="3"/>'+(D3?'<line x1="'+(x+2.6)+'" y1="'+(TOPY-14)+'" x2="'+(x+2.6)+'" y2="'+(TOPY+GAP*5+14)+'" stroke="#000" stroke-opacity=".35" stroke-width="2.2"/><line x1="'+(x-0.7)+'" y1="'+(TOPY-14)+'" x2="'+(x-0.7)+'" y2="'+(TOPY+GAP*5+14)+'" stroke="#fff" stroke-opacity=".8" stroke-width="1"/>':'');
     const inz=!whole&&f>=Math.max(1,z.from)&&f<=z.to;
-    h+='<text x="'+((fx(f-1)+fx(f))/2)+'" y="'+(TOPY+GAP*5+38)+'" font-size="'+(18*k)+'" text-anchor="middle" fill="'+(inz?S.main:'#8a7660')+'" font-weight="'+(inz?800:400)+'">'+f+'</text>';}
+    h+='<text x="'+((fx(f-1)+fx(f))/2)+'" y="'+(TOPY+GAP*5+38)+'" font-size="'+(18*k)+'" text-anchor="middle" fill="'+(inz?S.main:(f===7||f===12?'#6d5843':'#a8957f'))+'" font-weight="'+(inz?800:(f===7||f===12?700:500))+'">'+f+'</text>';}
   for(let s=0;s<6;s++){
     const w=1.2+s*0.55;
     h+='<line x1="'+(NUT-36)+'" y1="'+sy(s)+'" x2="'+(HD?BRIDGE:END)+'" y2="'+sy(s)+'" stroke="'+(s<2?G.s1:G.s2)+'" stroke-width="'+w+'"/>';
+    if(s>=3) h+='<line x1="'+(NUT-36)+'" y1="'+sy(s)+'" x2="'+(HD?BRIDGE:END)+'" y2="'+sy(s)+'" stroke="#000" stroke-opacity=".28" stroke-width="'+w+'" stroke-dasharray="1 1.4"/>';
+    if(D3) h+='<line x1="'+(NUT+2)+'" y1="'+(sy(s)+w+2.5)+'" x2="'+(HD?BRIDGE:END)+'" y2="'+(sy(s)+w+2.5)+'" stroke="#000" stroke-opacity=".28" stroke-width="'+(w*0.9)+'"/><line x1="'+(NUT-36)+'" y1="'+(sy(s)-w*0.25)+'" x2="'+(HD?BRIDGE:END)+'" y2="'+(sy(s)-w*0.25)+'" stroke="#fff" stroke-opacity=".75" stroke-width="'+Math.max(0.5,w*0.35)+'"/>';
     { const nm=OPEN_NAME[s], fz=Math.min(16*Math.min(1.15,k),30/(nm.length*0.62));   // nome della corda: sempre staccato dal manico, qualunque grandezza
-      h+='<text x="'+(NUT-48)+'" y="'+(sy(s)+fz*0.35)+'" font-size="'+fz.toFixed(1)+'" text-anchor="end" fill="#5a3518" font-weight="700">'+nm+'</text>'; }
+      h+='<text x="'+(NUT-48)+'" y="'+(sy(s)+fz*0.35)+'" font-size="'+fz.toFixed(1)+'" text-anchor="end" fill="#4a2c14" font-weight="800" stroke="#fffaf0" stroke-width="3" paint-order="stroke" stroke-linejoin="round">'+nm+'</text>'; }
   }
   let hSel='';
   if(HD) h+='<path id="vib" fill="none" stroke-linecap="round"/>';
   pos.forEach((q,i)=>{
     const cx=q.f===0?NUT-22:(fx(q.f-1)+fx(q.f))/2, cy=sy(q.s), on=i===sel, dim=!whole&&!q.inz&&!on;
     if(on&&HD&&q.f>0){ // il pallino della nota sta sopra il polpastrello
-      hSel='<g class="pos" data-i="'+i+'"><circle cx="'+cx+'" cy="'+cy+'" r="15" fill="'+fill+'" stroke="#fff" stroke-width="3" opacity=".93"/>'+(name?'<text x="'+cx+'" y="'+(cy+5)+'" font-size="'+((name.length>3?11:14)*Math.min(1.1,k))+'" text-anchor="middle" fill="#fff" font-weight="800">'+name+'</text>':'')+'<circle cx="'+cx+'" cy="'+cy+'" r="24" fill="transparent"/></g>';
+      hSel='<g class="pos" data-i="'+i+'">'+SHD(cx,cy,16)+'<circle cx="'+cx+'" cy="'+cy+'" r="15" fill="'+fill+'" stroke="#fff" stroke-width="3" opacity=".93"'+NF+'/>'+SPH(cx,cy,13.5)+(name?'<text x="'+cx+'" y="'+(cy+5)+'" font-size="'+((name.length>3?11:14)*Math.min(1.1,k))+'" text-anchor="middle" fill="#fff" font-weight="800">'+name+'</text>':'')+'<circle cx="'+cx+'" cy="'+cy+'" r="24" fill="transparent"/></g>';
       return; }
     h+='<g class="pos" data-i="'+i+'" opacity="'+(dim?.4:1)+'">';
     if(on) h+='<circle cx="'+cx+'" cy="'+cy+'" r="22" fill="'+A+'" opacity=".3"/>';
-    h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(on?17:13)+'" fill="'+(on?fill:'#fff')+'" stroke="'+(on?'#fff':A)+'" stroke-width="3"/>';
+    h+=SHD(cx,cy,on?18:14)+'<circle cx="'+cx+'" cy="'+cy+'" r="'+(on?17:13)+'" fill="'+(on?fill:'#fff')+'" stroke="'+(on?'#fff':A)+'" stroke-width="3"'+NF+'/>'+SPH(cx,cy,on?15.5:11.5);
     if(on&&name) h+='<text x="'+cx+'" y="'+(cy+5)+'" font-size="'+((name.length>3?12:15)*Math.min(1.1,k))+'" text-anchor="middle" fill="#fff" font-weight="800">'+name+'</text>';
     h+='<circle cx="'+cx+'" cy="'+cy+'" r="24" fill="transparent"/></g>';
   });
@@ -4054,7 +4108,7 @@ function drawFret(pos,sel,name,shape){
     shape.forEach((f,s)=>{ const cy=sy(s);
       if(f<0){h+='<text x="'+(NUT-22)+'" y="'+(cy+7)+'" font-size="22" text-anchor="middle" fill="#c92a2a" font-weight="800">✕</text>';return;}
       const cx=f===0?NUT-22:(fx(f-1)+fx(f))/2, nm=IT[[0,0,1,1,2,3,3,4,4,5,5,6][(OPEN[s]+f)%12]]+(['','♯','','♭','','','♯','','♭','','♭',''][(OPEN[s]+f)%12]);
-      h+='<circle cx="'+cx+'" cy="'+cy+'" r="16" fill="'+(f===0?'#fff':fill)+'" stroke="'+(f===0?A:'#fff')+'" stroke-width="3"/>';
+      h+=SHD(cx,cy,17)+'<circle cx="'+cx+'" cy="'+cy+'" r="16" fill="'+(f===0?'#fff':fill)+'" stroke="'+(f===0?A:'#fff')+'" stroke-width="3"'+NF+'/>'+SPH(cx,cy,14.5);
       h+='<text x="'+cx+'" y="'+(cy+5)+'" font-size="'+(nm.length>3?11:13)*Math.min(1.1,k)+'" text-anchor="middle" fill="'+(f===0?A:'#fff')+'" font-weight="800">'+nm+'</text>';
     });
   }
@@ -4159,6 +4213,65 @@ function ksBuffer(a,f,secs,decay,bright,soft){
   for(let i=N;i<len;i++) d[i]=decay*(w1*d[i-N]+w2*d[i-N+1]);
   return buf;
 }
+// ===== Suono di chitarra realistico (modello fisico della corda + cassa armonica + piccola stanza) =====
+// Il suono di ogni nota si calcola una volta sola e poi si riusa (leggero da riprodurre).
+window.__gtrCache=window.__gtrCache||{};
+function gtrBuf(a,m,kind){
+  const sr=a.sampleRate, key=kind+'_'+m+'_'+sr; if(__gtrCache[key]) return __gtrCache[key];
+  const st=kind==='steel', f=440*Math.pow(2,(m-69)/12);
+  const T60=Math.max(0.9,Math.min(st?4.2:3.2,(st?2.8:2.3)+(64-m)*(st?0.07:0.06)));
+  const len=Math.floor(sr*Math.min(4.5,T60+0.6)), out=new Float32Array(len);
+  // --- eccitazione: il dito (polpastrello morbido sul nylon, più secco sull'acciaio) ---
+  const D=sr/f, N0=Math.max(4,Math.floor(D)), exc=new Float32Array(N0); let lp=0;
+  const soft=st?0.55:0.16;
+  for(let i=0;i<N0;i++){ lp+=soft*((Math.random()*2-1)-lp); exc[i]=lp; }
+  if(!st){ let l2=0; for(let i=0;i<N0;i++){ l2+=0.35*(exc[i]-l2); exc[i]=l2; } }   // carne del polpastrello: ancora più morbido
+  const pp=Math.max(1,Math.round(N0*(st?0.11:0.21)));            // punto dove si pizzica la corda
+  for(let i=N0-1;i>=pp;i--) exc[i]-=exc[i-pp];
+  let mx=0; for(let i=0;i<N0;i++) mx=Math.max(mx,Math.abs(exc[i])); for(let i=0;i<N0;i++) exc[i]/=mx||1;
+  // --- corda: Karplus-Strong esteso, intonato con allpass frazionario; due piani di vibrazione ---
+  const string=(detune,t60,amp,damp)=>{
+    const Dd=D*(1+detune), p=damp, N=Math.max(2,Math.floor(Dd-p-0.1)), fr=Dd-N-p, C=(1-fr)/(1+fr);
+    const wf=2*Math.PI*f/sr, H=Math.sqrt((1-p)*(1-p)+p*p+2*p*(1-p)*Math.cos(wf)), g=Math.pow(10,-3/(t60*f*(1+detune)))/Math.max(0.5,H);
+    const buf=new Float32Array(N+2); let w=0, apx=0, apy=0;
+    for(let i=0;i<N;i++) buf[i]=exc[Math.floor(i*N0/N)];
+    for(let n=0;n<len;n++){
+      const x0=buf[w], x1=buf[(w+N+1)%(N+2)];
+      const y=Math.min(0.9999,g)*((1-p)*x0+p*x1);
+      const ap=C*y+apx-C*apy; apx=y; apy=ap;                     // sintonia fine
+      out[n]+=amp*x0; buf[(w+N)%(N+2)]=ap; w=(w+1)%(N+2);
+    }
+  };
+  string(0,T60,0.68,st?0.28:0.47);
+  string(st?0.0011:0.0006,T60*0.82,0.32,st?0.32:0.5);
+  // --- attacco: piccolo "tic" del dito sulla corda ---
+  const tk=Math.floor(sr*0.006); let b1=0,b2=0;
+  for(let i=0;i<tk&&i<len;i++){ const r=Math.random()*2-1; b1+=0.35*(r-b1); b2+=0.35*(b1-b2); out[i]+=(b1-b2)*(st?0.22:0.035)*(1-i/tk); }
+  // --- cassa armonica: risonanze del legno ---
+  const peak=(f0,Q,dB)=>{ const A=Math.pow(10,dB/40), w0=2*Math.PI*f0/sr, al=Math.sin(w0)/(2*Q), cs=Math.cos(w0);
+    const b0=1+al*A, b1_=-2*cs, b2_=1-al*A, a0=1+al/A, a1=-2*cs, a2=1-al/A; let x1=0,x2=0,y1=0,y2=0;
+    for(let n=0;n<len;n++){ const x=out[n], y=(b0*x+b1_*x1+b2_*x2-a1*y1-a2*y2)/a0; x2=x1;x1=x;y2=y1;y1=y; out[n]=y; } };
+  const lowpass=(fc)=>{ const k=Math.exp(-2*Math.PI*fc/sr); let y=0; for(let n=0;n<len;n++){ y=(1-k)*out[n]+k*y; out[n]=y; } };
+  peak(98,1.6,st?4:6.5); peak(205,2.5,st?5:5); peak(410,2,st?2.5:2); peak(st?2600:2400,1,st?2:-6);
+  lowpass(st?9000:3600);
+  // risonanze del legno della cassa (modi che "cantano" dopo il pizzico)
+  const res=[[st?110:98,0.06,40],[st?220:196,0.045,35],[st?300:282,0.03,30],[st?440:405,0.02,26]].map(([fr,amp,q])=>{ const r=Math.exp(-Math.PI*fr/(q*sr)), c=2*r*Math.cos(2*Math.PI*fr/sr); return {r,c,amp,y1:0,y2:0}; });
+  for(let n=0;n<len;n++){ const x=out[n]; let add=0; for(const o of res){ const y=x*(1-o.r)+o.c*o.y1-o.r*o.r*o.y2; o.y2=o.y1; o.y1=y; add+=y*o.amp*8; } out[n]=x+add; }
+  // --- dissolvenza finale e volume ---
+  const fo=Math.floor(sr*0.25); for(let n=Math.max(0,len-fo);n<len;n++) out[n]*=(len-n)/fo;
+  mx=0; for(let n=0;n<len;n++) mx=Math.max(mx,Math.abs(out[n])); const k=0.9/(mx||1);
+  const ab=a.createBuffer(1,len,sr), ch=ab.getChannelData(0); for(let n=0;n<len;n++) ch[n]=out[n]*k;
+  return __gtrCache[key]=ab;
+}
+window.gtrBuf=gtrBuf;
+// stanza in stereo per la chitarra (una sola per tutta l'app)
+function gtrRoom(a,dest){ if(a.__gRoom) return a.__gRoom; const sr=a.sampleRate, L=Math.floor(sr*1.5), ir=a.createBuffer(2,L,sr);
+  for(let c=0;c<2;c++){ const d=ir.getChannelData(c); let lp=0; for(let i=0;i<L;i++){ lp+=0.25*((Math.random()*2-1)-lp); d[i]=lp*Math.pow(1-i/L,4)*(i<sr*0.012?0:1); }
+    [[0.013,0.5],[0.019,0.38],[0.027,0.3],[0.034,0.22]].forEach(([t,g],k)=>{ const n=Math.floor((t+(c?0.0021*k:0))*sr); if(n<L) d[n]+=g; }); }
+  const cv=a.createConvolver(); cv.buffer=ir; const w=a.createGain(); w.gain.value=0.28; w.connect(cv); cv.connect(dest); return a.__gRoom=w; }
+window.gtrRoom=gtrRoom;
+// prepara in sottofondo, piano piano, i suoni delle note più usate (così il primo tocco è subito pronto)
+setTimeout(()=>{ let m=40; const step=()=>{ try{ const a=audio(); gtrBuf(a,m,(S.sound==='acustica')?'steel':'nylon'); }catch(e){} if(++m<=81) setTimeout(step,70); }; step(); },2500);
 function pluck(midi,vol=0.45){
   try{
     const a=audio(), t=a.currentTime, f=440*Math.pow(2,(midi-69)/12), out=a.createGain();
@@ -4174,9 +4287,9 @@ function pluck(midi,vol=0.45){
       return;
     }
     const src=a.createBufferSource(); let node=src;
-    if(snd==='classica'){ src.buffer=ksBuffer(a,f,1.8,0.996,0.5,true); out.gain.value=vol; }
-    else if(snd==='acustica'){ src.buffer=ksBuffer(a,f,2.4,0.998,0.55,false);
-      const body=a.createBiquadFilter(); body.type='peaking'; body.frequency.value=180; body.gain.value=5; node.connect(body); node=body; out.gain.value=vol*0.9; }
+    if(snd==='classica'||snd==='acustica'){ src.buffer=gtrBuf(a,midi,snd==='classica'?'nylon':'steel'); out.gain.value=vol*(snd==='classica'?1.3:1.15)*(0.92+Math.random()*0.16);
+      src.playbackRate.setValueAtTime(1.0018,t); src.playbackRate.setTargetAtTime(1,t,0.04);   // la corda appena pizzicata è un filo più tesa
+      out.connect(gtrRoom(a,outBus())); }
     else if(snd==='elettrica'){ src.buffer=ksBuffer(a,f,3,0.9985,0.52,true);
       warmCurve=warmCurve||curve(3); const ws=a.createWaveShaper(); ws.curve=warmCurve;
       const lp=a.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3200; lp.Q.value=0.9;
@@ -4532,6 +4645,24 @@ function setHands(v){S.hands=v;save();$('handsOn').classList.toggle('on',v);$('h
 { const r=$('gstyRow'); r.innerHTML=Object.entries(GSTY).map(([k,v])=>'<button class="chip gsty" data-g="'+k+'"><i style="background:linear-gradient(135deg,'+v.tp[0]+' 0 50%,'+v.nk[0]+' 50%)"></i>'+v.n+'</button>').join('');
   const mark=()=>r.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.g===(S.gsty||'sunburst')));
   r.onclick=e=>{const b=e.target.closest('button'); if(!b) return; S.gsty=b.dataset.g; save(); mark(); redrawFret();}; mark(); }
+{ const r=$('d3Row'); S.d3=0;
+  const mark=()=>{ r.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.d===S.d3)); document.body.classList.toggle('d3p',S.d3===2); };
+  r.onclick=e=>{const b=e.target.closest('button'); if(!b) return; S.d3=+b.dataset.d; save(); mark(); redrawFret(); setTimeout(()=>{fretLayout();applyPanelH();},30);}; mark(); }
+/* 3D gioco: 🎥 attivo = trascini il manico e giri la visuale, anche mentre suona */
+{ const fw=$('fretWrap'), cb=$('camBtn');
+  const cam=()=>{ const b=document.body.style; b.setProperty('--camX',(S.camX??24)+'deg'); b.setProperty('--camY',(S.camY??0)+'deg'); b.setProperty('--camZ',(S.camZ??0)+'deg'); };
+  const setCam=v=>{ document.body.classList.toggle('camOn',v); cb.classList.toggle('on',v); if(v) toast('Trascina il manico per girare la visuale · tocca 🎥 per tornare a suonare le note',3000); };
+  cb.onclick=()=>setCam(!document.body.classList.contains('camOn'));
+  $('camReset').onclick=()=>{ S.camX=24; S.camY=0; S.camZ=0; save(); cam(); fw.scrollLeft=0; };
+  let id=null,x0=0,y0=0,a0=0,b0=0,moved=false;
+  fw.addEventListener('pointerdown',e=>{ if(!document.body.classList.contains('camOn')||id!==null||!e.isPrimary) return;
+    fw.scrollLeft=0; id=e.pointerId; x0=e.clientX; y0=e.clientY; a0=S.camX??24; b0=S.camY??0; moved=false; document.body.classList.add('camDrag'); e.preventDefault(); e.stopPropagation(); },true);
+  window.addEventListener('pointermove',e=>{ if(e.pointerId!==id) return; const dx=e.clientX-x0, dy=e.clientY-y0; if(Math.abs(dx)+Math.abs(dy)>4) moved=true;
+    S.camY=Math.max(-55,Math.min(55,b0+dx*0.35)); S.camX=Math.max(-10,Math.min(68,a0-dy*0.35)); cam(); });
+  const end=e=>{ if(e.pointerId!==id) return; id=null; document.body.classList.remove('camDrag'); save(); };
+  window.addEventListener('pointerup',end); window.addEventListener('pointercancel',end);
+  fw.addEventListener('click',e=>{ if(document.body.classList.contains('camOn')){ e.stopPropagation(); e.preventDefault(); } },true);
+  cam(); }
 { const place=()=>{ const q=$('quickBar'), f=$('fretRow'); if(S.qbUp) f.before(q); else f.after(q);
     $('qbUp').classList.toggle('on',!!S.qbUp); $('qbDown').classList.toggle('on',!S.qbUp); };
   $('qbUp').onclick=()=>{S.qbUp=true;save();place();layout();}; $('qbDown').onclick=()=>{S.qbUp=false;save();place();layout();}; place(); }
@@ -4949,7 +5080,7 @@ function play(inst,m,t,d,out){
   case'piano':{const dec=.6+(100-m)/22;e=t+d+.6;g=actx.createGain();g.connect(out);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.004);g.gain.setTargetAtTime(0,t+.004,dec*.35);g.gain.setTargetAtTime(0,t+d,.09);
    const lp=flt('lowpass',Math.min(9000,f*7),0,g);[1,2,3,4,5,6].forEach((h,i)=>{const hg=actx.createGain();hg.gain.value=[1,.45,.22,.13,.07,.04][i];hg.connect(lp);osc('sine',f*h*(1+i*.0004),t,e,hg)});
    const n=actx.createBufferSource();n.buffer=noiseBuf;const ng=sus(out,t,.001,.05,0,.03);n.connect(flt('bandpass',Math.min(8000,f*4),1,ng));src(n,t,t+.08);break}
-  case'chitarra':pluck(m,t,d,out,2.6,.65,.5,4500);break;
+  case'chitarra':{const B=gtrBuf(actx,m,'nylon'),s=actx.createBufferSource();s.buffer=B;s.playbackRate.setValueAtTime(1.0018,t);s.playbackRate.setTargetAtTime(1,t,.04);const gg=actx.createGain();gg.connect(out);gg.gain.setValueAtTime(.62,t);gg.gain.setTargetAtTime(0,t+d+.25,.18);s.connect(gg);src(s,t,Math.min(t+B.duration,t+d+1.2));break}
   case'chitelet':pluck(m,t,d,out,3.2,.9,.42,3200);break;
   case'arpa':pluck(m,t,d+.8,out,3.2,.35,.55,0);break;
   case'ukulele':pluck(m,t,d,out,1.2,.85,.45,0);break;
@@ -5031,14 +5162,27 @@ let tl=[],boxes=[],act=new Set(),lastRow=-1,lastW=0,RS=null,recOn=false,snapBuil
 const RK={treble:'b/4',bass:'d/3',alto:'c/4',tenor:'a/3',percussion:'b/4'};
 const KN=['Cb','Gb','Db','Ab','Eb','Bb','F','C','G','D','A','E','B','F#','C#'];
 const lb=(a,t)=>{let x=0,y=a.length;while(x<y){const m=(x+y)>>1;if(a[m].s<t)x=m+1;else y=m}return x};
+function headInfo(){ const D=score&&score.doc, o={sub:'',cmp:'',lyr:'',arr:'',cpy:''}; if(!D||!D.querySelector) return o;
+  const t=n=>(n&&n.textContent||'').trim();
+  if(score.kind==='mxl'){ const cr=ty=>t([...D.querySelectorAll('identification > creator')].find(c=>c.getAttribute('type')===ty));
+    o.cmp=cr('composer'); o.lyr=cr('lyricist')||cr('poet'); o.arr=cr('arranger'); o.cpy=t(D.querySelector('identification > rights'));
+    const cw=[...D.querySelectorAll('credit')].find(c=>[...c.querySelectorAll('credit-type')].some(x=>t(x)==='subtitle')); o.sub=cw?t(cw.querySelector('credit-words')):'';
+    if(!o.sub){ const mt=t(D.querySelector('movement-title')), wt=t(D.querySelector('work > work-title')); if(mt&&wt&&mt!==wt) o.sub=mt; } }
+  else{ const sc=D.querySelector('museScore > Score')||D.querySelector('Score'); if(sc){
+    const m=n=>{ for(const x of sc.querySelectorAll(':scope > metaTag')) if(x.getAttribute('name')===n) return t(x); return ''; };
+    const vb=re=>{ const x=[...sc.querySelectorAll('VBox > Text')].find(x=>re.test((x.querySelector('style')||{}).textContent||'')); return x?t(x.querySelector('text')||x):''; };
+    o.sub=m('subtitle')||vb(/^subtitle$/i); o.cmp=m('composer')||vb(/^composer$/i); o.lyr=m('lyricist')||vb(/^(lyricist|poet)$/i); o.arr=m('arranger'); o.cpy=m('copyright'); } }
+  for(const k in o) o[k]=o[k].replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+  return o; }
 function renderSheet(){
  const host=$('svg');$('stitle').hidden=true;if(score)score.lab=[];tl=[];boxes=[];act.clear();lastRow=-1;$('cur').style.display=$('mbox').style.display='none';
  if(!score)return;
  if(!window.Vex||!Vex.Flow){host.innerHTML='<div class="msg">Per disegnare lo spartito serve la connessione a internet. La musica funziona lo stesso.</div>';return}
  const VS=score.staves.filter(st=>(parts[st.pi]||{}).show!==false);
  if(!VS.length){host.innerHTML='<div class="msg">Tutti gli strumenti sono nascosti: in basso, in «Strumenti», tocca «Vedi» su quelli che ti interessano.</div>';return}
- const W=$('sheet').clientWidth-8;if(W<100)return;lastW=W;host.innerHTML='';
- const VF=Vex.Flow,LW=W/sz,S=VS.length,SH=rgF*(lblMode==='none'?100:(lblMode==='note'?150:130)+(LK()-1)*70),top=104,nM=VS[0].ms.length;
+ const PG=$('sheet').classList.contains('page')?36:0, W=$('sheet').clientWidth-8-PG;if(W<100)return;lastW=W+PG;host.innerHTML='';
+ const HI=headInfo(), HX=(HI.sub?26:0)+((HI.cmp||HI.lyr||HI.arr||VS.length)?16:0), HF=HI.cpy?34:12;
+ const VF=Vex.Flow,LW=W/sz,S=VS.length,SH=rgF*(lblMode==='none'?100:(lblMode==='note'?150:130)+(LK()-1)*70),top=104+HX,nM=VS[0].ms.length;
  const ws=[];for(let mi=0;mi<nM;mi++){let c=0;VS.forEach(st=>{const M=st.ms[mi];if(M){const T=new Set();M.voices.forEach(v=>v.forEach(it=>T.add(Math.round(it.s*1e3))));c=Math.max(c,T.size)}});ws.push(Math.max(120,70+(lblMode==='none'?34:Math.max(36,44*LK()))*c)*spF)}
  const modW=mi=>45+Math.abs(VS[0].ms[mi].key)*10+(mi===0?30:0);
  const rows=[];let row=[],used=0;
@@ -5050,8 +5194,17 @@ function renderSheet(){
  lastRows=rows;
  if(brkEdit){const C=rowsFor()||[];$('brkrows').innerHTML=rows.map((R,i)=>`<div class="brow${i<C.length?' fix':''}"><span>Rigo ${i+1}</span><button data-r="${i}" data-d="-1" aria-label="Una battuta in meno">−</button><b>${R.length}</b><button data-r="${i}" data-d="1" aria-label="Una battuta in più">+</button><small>battute ${R[0]+1}–${R[R.length-1]+1}</small></div>`).join('')}
  const yo=[];let yy=0;VS.forEach((st,si)=>{if(si&&st.pi!==VS[si-1].pi)yy+=34;yo.push(yy);yy+=SH});const X0=S>1?22:10,PN=[];
- const rowH=yy+30,H=top+rows.length*rowH+20;lastRowH=rowH;
+ const rowH=yy+30,H=top+rows.length*rowH+20+HF;lastRowH=rowH;
  $('stitle').hidden=false;$('stitle').style.fontSize=Math.round(30*sz)+'px';$('stitle').style.top=Math.round(18*sz)+'px';
+ { let hd=$('sin').querySelector('.shead'); if(!hd){ hd=document.createElement('div'); hd.className='shead'; $('sin').appendChild(hd); }
+   const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), px=v=>Math.round(v*sz)+'px';
+   const y2=52+(HI.sub?26:0), pn=[...new Set(VS.map(st=>(parts[st.pi]||{}).name).filter(Boolean))].join(' · ');
+   hd.style.height=px(H);
+   hd.innerHTML=(HI.sub?'<span class="sub" style="top:'+px(54)+';font-size:'+px(17)+'">'+e(HI.sub)+'</span>':'')+
+     (HI.cmp||HI.arr?'<span class="cmp" style="right:'+px(12)+';max-width:55%;top:'+px(y2)+';font-size:'+px(14)+'">'+e(HI.cmp)+(HI.arr?'<br><small>arr. '+e(HI.arr)+'</small>':'')+'</span>':'')+
+     (HI.lyr?'<span class="lyr" style="left:'+px(12)+';max-width:42%;top:'+px(y2)+';font-size:'+px(13)+'">Testo: '+e(HI.lyr)+'</span>':'')+
+     (pn?'<span class="prt" style="left:'+px(12)+';max-width:42%;top:'+px(y2+(HI.lyr?17:0))+';font-size:'+px(13)+';font-style:italic">'+e(pn)+'</span>':'')+
+     (HI.cpy?'<span class="cpy" style="top:'+px(H-26)+';font-size:'+px(11)+'">'+e(HI.cpy)+'</span>':''); }
  const r=new VF.Renderer(host,VF.Renderer.Backends.SVG);r.resize(W,H*sz);const ctx=r.getContext();ctx.scale(sz,sz);
  $('sin').style.width=W+'px';
  const pend={},groups=[];
@@ -5234,7 +5387,7 @@ function paint(el,it){if(!COLSTY.includes(sty)||!el||!it.notes.length)return;
   if(sty!=='cartoon')return;let bb;try{bb=h.getBBox()}catch(e){return}if(!bb.width)return;
   const cx=bb.x+bb.width/2,cy=bb.y+bb.height*.45,r=Math.max(1.6,bb.height*.2);
   [-1,1].forEach(sg=>{svgEl(h,'circle',{cx:cx+sg*r*1.05,cy,r,class:'eye'});svgEl(h,'circle',{cx:cx+sg*r*1.05+r*.25,cy:cy+r*.15,r:r*.5,class:'pup'})})})}
-function applyLook(){R.dataset.t=th;$('sheet').className='ssheet sty-'+sty+(brkEdit?' brkedit':'');
+function applyLook(){R.dataset.t=th;$('sheet').className='ssheet page sty-'+sty+(brkEdit?' brkedit':'');
  try{Vex.Flow.setMusicFont(...(['fumetto','cartoon','lavagna','quaderno'].includes(sty)?['Petaluma','Gonville','Custom']:sty==='antico'?['Gonville','Bravura','Custom']:['Bravura','Gonville','Custom']))}catch(e){}}
 [['lbl',()=>lblMode,v=>lblMode=v,'ss_lbl'],['sty',()=>sty,v=>sty=v,'ss_sty'],['th',()=>th,v=>th=v,'ss_th']].forEach(([id,g,s,k])=>{
  $(id).value=g();$(id).onchange=e=>{s(e.target.value);try{localStorage.setItem(k,e.target.value)}catch(x){}applyLook();if(id!=='th')renderSheet()}});
