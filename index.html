@@ -5146,7 +5146,7 @@ function initAudio(){
  const cv=actx.createConvolver(),ir=actx.createBuffer(2,actx.sampleRate*2,actx.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)}cv.buffer=ir;const wet=actx.createGain();wet.gain.value=.22;master.connect(cv);cv.connect(wet).connect(comp);
  noiseBuf=actx.createBuffer(1,actx.sampleRate,actx.sampleRate);const c=noiseBuf.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;
 }
-function pg(p){if(!p.g){p.g=actx.createGain();p.g.connect(master)}p.g.gain.value=p.mute?0:p.vol*(typeof micOn!=='undefined'&&micOn&&micGtr(p)?(micMine().length?0:.1):1);return p.g}
+function pg(p){if(!p.g){p.g=actx.createGain();p.g.connect(master)}p.g.gain.value=p.mute?0:p.vol;return p.g}
 function src(n,t,end){n.start(t);n.stop(end);srcs.add(n);n.onended=()=>srcs.delete(n);return n}
 function osc(type,f,t,end,dest,vib){const o=actx.createOscillator();o.type=type;o.frequency.value=f;
  if(vib){const l=actx.createOscillator(),lg=actx.createGain();l.frequency.value=5.5;lg.gain.value=f*vib;l.connect(lg).connect(o.frequency);src(l,t,end)}
@@ -5645,7 +5645,7 @@ function askGuitar(gi){const m=$('gmod');
   const mt=['video/mp4;codecs="avc1.42E01F,mp4a.40.2"','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
   try{rec=new MediaRecorder(st,{mimeType:mt||undefined,videoBitsPerSecond:Q[2],audioBitsPerSecond:192000})}catch(e){rec=new MediaRecorder(st)}
   chunks=[];acc=0;rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  rec.onstop=()=>{clearInterval(tmr);recOn=false;clearInterval(raf);oc.remove();try{vtr.stop()}catch(e){}$('recbar').hidden=true;
+  rec.onstop=()=>{clearInterval(tmr);recOn=false;micVol();clearInterval(raf);oc.remove();try{vtr.stop()}catch(e){}$('recbar').hidden=true;
    const type=rec.mimeType||mt||'video/webm',ext=/mp4/.test(type)?'mp4':'webm',blob=new Blob(chunks,{type});
    if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
    const nm=('SUONA-'+($('title').textContent||'registrazione')).replace(/[^\w\-àèéìòù ]+/gi,'').trim().replace(/\s+/g,'-').slice(0,60)+'.'+ext;
@@ -5664,7 +5664,7 @@ function askGuitar(gi){const m=$('gmod');
      btn.disabled=false;return}
     if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:nm,types:[{description:'Video '+ext.toUpperCase(),accept:{[type.split(';')[0]]:['.'+ext]}}]});const w=await h.createWritable();await w.write(blob);await w.close();$('recmsg').textContent='Video salvato: '+h.name;return}catch(e){if(e&&e.name==='AbortError')return}}
     const a=document.createElement('a');a.href=url;a.download=nm;document.body.appendChild(a);a.click();a.remove();$('recmsg').textContent='Video salvato nella cartella Download: '+nm}};
-  recOn=true;rec.start(1000);t0=Date.now();$('recp').hidden=true;$('recout').innerHTML='';$('recbar').hidden=false;$('recbar').classList.remove('paused');$('recpz').textContent='Pausa';tmr=setInterval(tick,250);tick();
+  recOn=true;micVol();rec.start(1000);t0=Date.now();$('recp').hidden=true;$('recout').innerHTML='';$('recbar').hidden=false;$('recbar').classList.remove('paused');$('recpz').textContent='Pausa';tmr=setInterval(tick,250);tick();
   if(!playing){if(pos>=score.end)pos=0;start()}raf=setInterval(draw,33);draw()};
  $('recpz').onclick=()=>{if(!rec)return;if(rec.state==='recording'){rec.pause();acc+=Date.now()-t0;pause();$('recpz').textContent='Riprendi';$('recbar').classList.add('paused')}else if(rec.state==='paused'){start();rec.resume();t0=Date.now();$('recpz').textContent='Pausa';$('recbar').classList.remove('paused')}};
  $('recstop').onclick=()=>{if(rec&&rec.state!=='inactive'){if(rec.state==='recording')acc+=Date.now()-t0,t0=Date.now();pause();rec.stop()}};
@@ -5806,7 +5806,12 @@ function micClear(){micRes.clear();micHit=[];tl&&tl.forEach(n=>{if(n.el)n.el.cla
 function micMine(){const G=[];parts.forEach((p,i)=>{if(/chit|basso/.test(p.inst||''))G.push(i)});const S=G.filter(i=>parts[i].show!==false);return S.length?S:G}   // la chitarra scelta all'apertura del brano
 function micJudged(){const g=new Set(micMine());return n=>!g.size||g.has(n.pi)}
 function micGtr(p){const g=micMine();return g.length?g.includes(parts.indexOf(p)):true}
-function micVol(){parts.forEach(p=>{if(p.g)pg(p)})}
+function micVol(){const on=micOn||(typeof recOn!=='undefined'&&!!recOn),g=micMine();   // microfono acceso oppure registrazione in corso
+ parts.forEach((p,i)=>{if(!g.includes(i))return;
+  if(on){if(p.volMic==null)p.volMic=p.vol;p.vol=0}            // microfono acceso: volume della chitarra scelta a 0
+  else if(p.volMic!=null){p.vol=p.volMic;p.volMic=null}         // microfono spento: torna il volume di prima
+  if(p.g)p.g.gain.value=p.mute?0:p.vol;
+  const r=document.querySelector('#s-parts input[data-v="'+i+'"]')||document.querySelector('[data-v="'+i+'"]');if(r)r.value=Math.round(p.vol*100)})}
 function micTick(){
  if(!micOn||!micAn||!score)return;
  if(tl!==micTl){micTl=tl;tl.forEach(n=>{if(n.ps){const v=micRes.get(micKey(n));if(v)micMark(n,v)}})}  // dopo un nuovo disegno dello spartito
