@@ -391,6 +391,19 @@ header #key,header #addPageBtn,header #pageInfo,header #pageBtn,header #eraseBtn
 body.isPlaying #quickBar:not(.show) #qPlayGrp button{width:1.9rem!important;height:1.9rem!important;font-size:.75rem!important}
 body.isPlaying #quickBar:not(.show) #qPlayGrp #qPlay{width:2.2rem!important;height:2.2rem!important;font-size:.9rem!important}
 body.isPlaying #quickBar:not(.show){padding:.1rem .6rem!important}
+
+/* 🎤 ascolto: note giuste verdi, mancate rosse */
+.sx .ssheet .micok .vf-notehead path,.sx .ssheet .micok .vf-notehead text{fill:#16a34a!important;stroke:#16a34a!important}
+.sx .ssheet .micko .vf-notehead path,.sx .ssheet .micko .vf-notehead text{fill:#e11d2e!important;stroke:#e11d2e!important}
+.sx .ssheet .micok .vf-stem path,.sx .ssheet .micok .vf-stem{stroke:#16a34a!important}.sx .ssheet .micko .vf-stem path,.sx .ssheet .micko .vf-stem{stroke:#e11d2e!important}
+#qMic,#phMic{min-width:2.05rem}body.micOn #qMic,body.micOn #phMic{background:#16a34a!important;color:#fff!important;box-shadow:0 0 0 3px #16a34a55;animation:micPulse 1.6s ease-in-out infinite}
+body:not(.sxMode) #phMic{display:none}
+@keyframes micPulse{50%{box-shadow:0 0 0 6px #16a34a22}}
+
+/* avviso al centro dello schermo (si chiude da solo) */
+#cNote{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);z-index:400;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;
+ background:rgba(28,28,30,.88);color:#fff;padding:.9rem 1.4rem;border-radius:1.1rem;font-size:1.05rem;font-weight:700;text-align:center;max-width:82vw;box-shadow:0 10px 30px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#cNote.show{opacity:1;transform:translate(-50%,-50%) scale(1)}#cNote small{display:block;font-weight:500;font-size:.85rem;opacity:.85;margin-top:.25rem}
 </style>
 <style>
 .sx *{box-sizing:border-box;min-width:0}
@@ -606,7 +619,7 @@ body.isPlaying #quickBar:not(.show){padding:.1rem .6rem!important}
 </header>
 
 <div id="wrap">
-  <div id="phc"><button id="phBtn" title="Modalità smartphone: schermo in orizzontale e spartito grande">📱</button><button id="phRec" title="Registra un video">⏺ REC</button></div>
+  <div id="phc"><button id="phBtn" title="Modalità smartphone: schermo in orizzontale e spartito grande">📱</button><button id="phRec" title="Registra un video">⏺ REC</button><button id="phMic" title="Ascoltami col microfono">🎤</button></div>
   <div id="eraseBar"><b>🧽 Gomma</b><span class="eTip">passa il dito sulle parti da cancellare</span>
     <span class="eSz"><button data-esz="0.6">•</button><button data-esz="1.2" class="on">●</button><button data-esz="2.4">⬤</button></span>
     <button id="eUndo">↩ Annulla</button><button id="eDone" class="okE">✓ Fatto</button></div>
@@ -621,7 +634,7 @@ body.isPlaying #quickBar:not(.show){padding:.1rem .6rem!important}
     <button class="big alt" id="linkBtn2">🔗 Apri da un link</button>
     <button class="big alt" id="demoBtn2" style="display:none">Prova con un esempio</button>
   </div>
-  <div id="copyEmpty"></div>
+  <div id="copyEmpty"></div><div id="cNote"></div>
   <canvas id="lensCv"></canvas>
   <div id="box"><canvas id="cv"></canvas><svg id="ov" preserveAspectRatio="none"></svg><div id="marker"><span id="mlabel"></span></div><div id="ball"></div><div id="selRect"></div><canvas id="selFloat"></canvas><button id="selDel" title="Cancella l'area selezionata (tasto Canc)">✕</button></div>
   <div class="sx" id="sxMain" hidden></div>
@@ -639,7 +652,7 @@ body.isPlaying #quickBar:not(.show){padding:.1rem .6rem!important}
     <button id="arpBtn" title="Arpeggi: pollice sulle note gravi, poi indice, medio e anulare">Arpeggi</button>
     <button id="lensBtn" title="Zoom smartphone: schermo in orizzontale, un rigo grande alla volta e manico più piccolo">📱 Zoom smartphone</button>
     <button id="qMix" class="xmlOnly" title="Scegli quali strumenti vedere e ascoltare, il loro suono e il volume">🎛️ Strumenti</button>
-    <button id="qRec" class="xmlOnly" title="Registra un video: lo spartito che scorre e il manico con le mani">⏺ REC</button>
+    <button id="qRec" class="xmlOnly" title="Registra un video: lo spartito che scorre e il manico con le mani">⏺ REC</button><button id="qMic" class="xmlOnly" title="Ascoltami: il microfono sente ciò che suoni. Note verdi = giuste, rosse = mancate">🎤</button>
     <span class="grp" id="qPlayGrp"><button id="qPlay" title="Play">▶</button><button id="qPause" title="Pausa">⏸</button><button id="qStop" title="Stop">⏹</button></span>
     <div id="tempo" title="Velocità"><span style="white-space:nowrap">♩ = <span id="bpmVal">80</span></span><button id="bpmMinus" style="min-width:2rem;padding:.3rem .5rem">−</button><input type="range" id="bpm" min="30" max="200" step="1"><button id="bpmPlus" style="min-width:2rem;padding:.3rem .5rem">+</button></div>
   </div>
@@ -4768,7 +4781,8 @@ window.APP={
 { const pb=$('playBar'); $('metroBtn').innerHTML='🥢 Metronomo';
   const ml=document.createElement('span'); ml.className='mlab'; ml.textContent='Volume metronomo'; $('metroBox').insertBefore(ml,$('metroVol'));
   pb.prepend($('measBtn'),$('qMix'),$('arpBtn'));
-  $('phBtn').onclick=()=>{ if(SX.on) SUONA.phone(); else $('lensBtn').click(); };
+  $('phBtn').onclick=()=>{ if(SX.on) SUONA.phone(); else $('lensBtn').click();
+    setTimeout(()=>{ const on=SX.on?!!document.querySelector('#s-stage.phone'):!!S.lens; window.centerNote&&centerNote(on?'📱 Modalità smartphone attivata':'📱 Modalità smartphone disattivata'); },60); };
   $('phRec').onclick=()=>{ if(SX.on) SUONA.rec(); else $('recBtn').click(); };
   $('measBar').insertBefore($('loopBtn'),$('measInfo')); $('loopBtn').textContent='🔁 Ritornello'; $('loopBtn').title='Ritornello: quando arriva alla fine ricomincia (dalla prima battuta scelta)';
   $('pdfBtn').innerHTML='📤 Esporta'; $('pdfBtn').title='Esporta lo spartito (PDF o immagine)';
@@ -4797,6 +4811,7 @@ window.APP={
   },true);
   $('sxLookClose').onclick=$('sxLookOk').onclick=()=>$('sxLookM').classList.remove('open'); }
 $('qRec').onclick=()=>SUONA.rec();
+$('qMic').onclick=$('phMic').onclick=()=>{ if(SX.on&&window.SUONA) SUONA.mic(); };
 $('sxInstClose').onclick=$('sxInstOk').onclick=()=>$('sxInst').classList.remove('open');
 $('fsMinus').onclick=()=>{ S.fs=Math.max(.8,Math.round((S.fs-.1)*100)/100); save(); applyLook(); if(SX.on) setTimeout(()=>{SUONA.render();applyPanelH();},50); };
 $('fsPlus').onclick=()=>{ S.fs=Math.min(1.5,Math.round((S.fs+.1)*100)/100); save(); applyLook(); if(SX.on) setTimeout(()=>{SUONA.render();applyPanelH();},50); };
@@ -5263,7 +5278,7 @@ function renderSheet(){
      if(lblMode!=='none'&&!dw.drum&&it.notes.length){const key=dw.si+'|'+it.ss.toFixed(4);let gp=gmap.get(key);
       let ly=dw.stave.getYForLine(4)+18+12*LK();try{ly=Math.max(ly,Math.max(...n.getYs())+12+12*LK())}catch(e){}
       if(!gp){gp={k:key,x:nx+6,y:ly,its:[]};gmap.set(key,gp);groups.push(gp)}gp.y=Math.max(gp.y,ly);gp.its.push(it)}
-     tl.push({s:it.ss,e:it.es,el,x:nx,c:dw.col,mi,rest:!it.notes.length});if(!it.full)B.pts.push([it.ss,nx+6]);
+     tl.push({s:it.ss,e:it.es,el,x:nx,c:dw.col,mi,rest:!it.notes.length,ps:it.notes.map(q=>q.p),pi:(VS[dw.si]||{}).pi});if(!it.full)B.pts.push([it.ss,nx+6]);
      it.notes.forEach((q,qi)=>{const k=dw.si+'_'+q.p,pd=pend[k];
       if(pd){if(pd.ri===ri)try{new VF.StaveTie({first_note:pd.n,last_note:n,first_indices:[pd.i],last_indices:[qi]}).setContext(ctx).draw()}catch(e){}delete pend[k]}
       if(q.fw)pend[k]={n,i:qi,ri}});
@@ -5500,7 +5515,7 @@ $('lfd').onclick=()=>{fix='';$('lfix').value='';try{localStorage.setItem('ss_fix
 if(daHub){window.APP.openLinkModal();$('libbox').open=true;loadFix(true);try{history.replaceState(null,'',location.pathname)}catch(e){}}else loadFix(false);
 $('limp').onclick=()=>{$('libbox').open=true;$('libset').open=true;$('libbox').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('links').focus(),400)};
 renderLib();$('libset').open=!lib.length&&!fix;
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)&&location.hostname!=='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)&&location.hostname!=='localhost')(navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}),(()=>{let once=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(once||sessionStorage.getItem('swR'))return;once=true;sessionStorage.setItem('swR','1');location.reload();});})())}catch(e){}
 /* ---------- scelta chitarra ---------- */
 function askGuitar(gi){const m=$('gmod');
  $('gbtn').innerHTML=gi.map((i,k)=>`<button data-g="${i}">Chitarra ${k+1}${parts[i].name.trim().toLowerCase()==='chitarra '+(k+1)?'':'<small>'+parts[i].name.replace(/[<&]/g,'')+'</small>'}</button>`).join('')+'<button data-g="all">Entrambe</button>';
@@ -5696,7 +5711,52 @@ window.__fretTick=t=>{const A=window.APP;if(!A||!score)return;const out=[];
   $('fsm1').onclick=()=>setSpeed(Math.max(20,Math.round(speed*100)-5));$('fsp1').onclick=()=>setSpeed(Math.min(200,Math.round(speed*100)+5));}
  $('ctrl').prepend(mk('f1','▶','Suona',()=>{if(!score||playing)return;if(pos>=score.end-.01)pos=RG?RG.a:0;start()}),mk('f2','⏸','Pausa',()=>pause()),mk('f3','⏹','Stop',()=>stop()));}
 setSpeed(100);frame();
+/* ---------- 🎤 ascolto col microfono: note verdi = suonate bene, rosse = mancate ---------- */
+let micOn=false,micStream=null,micAn=null,micBuf=null,micT=null,micHit=[],micLast=-1,micTl=null,micWasPlaying=false;const micRes=new Map();
+const micKey=n=>n.s.toFixed(4)+'_'+n.pi+'_'+n.ps.join(',');
+const micSay=(t,ms=2600)=>{const e=document.getElementById('toast');if(!e)return;e.textContent=t;e.style.display='block';clearTimeout(micSay.t);micSay.t=setTimeout(()=>e.style.display='none',ms)};
+function micPitch(b0,sr0){ // YIN: altezza della nota che arriva dal microfono (a metà campionamento: leggero)
+ const b=new Float32Array(b0.length>>1);for(let i=0;i<b.length;i++)b[i]=(b0[2*i]+b0[2*i+1])*.5;const sr=sr0/2;
+ let r=0;for(let i=0;i<b.length;i++)r+=b[i]*b[i];r=Math.sqrt(r/b.length);if(r<.005)return null;
+ const N=b.length>>1,mn=Math.floor(sr/1100),mx=Math.min(N-1,Math.floor(sr/70)),d=new Float32Array(mx+2);let c=0;
+ for(let L=1;L<=mx+1;L++){let s=0;for(let i=0;i<N;i++){const x=b[i]-b[i+L];s+=x*x}d[L]=s}
+ d[0]=1;for(let L=1;L<=mx+1;L++){c+=d[L];d[L]=d[L]*L/(c||1)}
+ let L=mn;for(;L<=mx;L++)if(d[L]<.16){while(L<mx&&d[L+1]<d[L])L++;break}
+ if(L>mx)return null;const a=d[L-1],q=d[L],z=d[L+1],dn=a-2*q+z,x=dn?L+(a-z)/(2*dn):L;
+ return 69+12*Math.log2(sr/x/440)}
+function micMark(n,v){if(!n.el)return;n.el.classList.toggle('micok',v==='ok');n.el.classList.toggle('micko',v==='ko')}
+function micClear(){micRes.clear();micHit=[];tl&&tl.forEach(n=>{if(n.el)n.el.classList.remove('micok','micko')})}
+function micJudged(){const g=new Set();parts.forEach((p,i)=>{if(/chit|basso/.test(p.inst||''))g.add(i)});return n=>!g.size||g.has(n.pi)}
+function micTick(){
+ if(!micOn||!micAn||!score)return;
+ if(tl!==micTl){micTl=tl;tl.forEach(n=>{if(n.ps){const v=micRes.get(micKey(n));if(v)micMark(n,v)}})}  // dopo un nuovo disegno dello spartito
+ const t=p2l(now());
+ if(!playing){if(micWasPlaying){micWasPlaying=false;let ok=0,tot=0;micRes.forEach(v=>{tot++;if(v==='ok')ok++});if(tot)micSay('🎤 Note giuste: '+ok+' su '+tot+(ok===tot?' — perfetto! 🎉':''),4500)}return}
+ micWasPlaying=true;
+ if(t<micLast-.3){tl.forEach(n=>{if(n.ps&&n.s>=t-.05){micRes.delete(micKey(n));micMark(n,null)}});micHit=[]}   // tornato indietro: si ricomincia da lì
+ micLast=t;
+ micAn.getFloatTimeDomainData(micBuf);const m=micPitch(micBuf,actx.sampleRate);
+ if(m!=null)micHit.push([t,m]);while(micHit.length&&micHit[0][0]<t-6*speed)micHit.shift();
+ const ok=micJudged(),tA=.14*speed;
+ for(let k=lb(tl,t-12);k<tl.length&&tl[k].s<=t;k++){const n=tl[k];if(!n.el||n.rest||!n.ps||!n.ps.length||!ok(n))continue;
+  const key=micKey(n);if(micRes.has(key))continue;
+  const tB=Math.max(.18*speed,(n.e-n.s)*.45);let c=0;
+  for(const [ht,hm] of micHit)if(ht>=n.s-tA&&ht<=n.e+tB&&n.ps.some(p=>{const d=Math.abs(hm-p)%12;return Math.min(d,12-d)<.5}))c++;
+  if(c>=2){micRes.set(key,'ok');micMark(n,'ok')}
+  else if(t>n.e+tB){micRes.set(key,'ko');micMark(n,'ko')}}
+}
+async function micToggle(){
+ if(micOn){micOn=false;clearInterval(micT);try{micStream.getTracks().forEach(x=>x.stop())}catch(e){}micStream=null;micAn=null;if(master)master.gain.value=.6;
+  document.body.classList.remove('micOn');micClear();window.centerNote&&centerNote('🎤 Microfono disattivato');return false}
+ initAudio();try{await actx.resume()}catch(e){}
+ try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+ catch(e){window.centerNote&&centerNote('🎤 Microfono non disponibile','Permetti l\'accesso al microfono e riprova',4000);return false}
+ const s=actx.createMediaStreamSource(micStream);micAn=actx.createAnalyser();micAn.fftSize=2048;s.connect(micAn);micBuf=new Float32Array(2048);
+ micOn=true;micTl=null;micClear();if(master)master.gain.value=.6*.25;   // la chitarra dell'app suona più piano, così il microfono sente te
+ document.body.classList.add('micOn');micT=setInterval(micTick,40);
+ window.centerNote&&centerNote('🎤 Microfono attivato','Premi ▶ e suona: note giuste verdi, mancate rosse',3200);return true}
 window.SUONA={
+ mic:micToggle,micOn:()=>micOn,
  async open(f){
   if(/\.(mus|musx)$/i.test(f.name))throw new Error('i file di Finale (.mus/.musx) non si possono leggere: in Finale scegli File › Esporta › MusicXML e apri il file .musicxml');
   const dd=await openBytes(new Uint8Array(await f.arrayBuffer()),f.name);dd.auto=true;
@@ -5733,5 +5793,8 @@ function fix(b){if(b.querySelector('svg.ic'))return;const tn=[...b.childNodes].f
  const w=document.createElement('span');w.innerHTML=sv(k)+(r?'<span>'+r.replace(/[&<]/g,c=>c=='&'?'&amp;':'&lt;')+'</span>':'');tn.replaceWith(...w.childNodes);}
 function all(n){(n.querySelectorAll?n:document).querySelectorAll('button,.chip,label.btn').forEach(fix);if(n.matches&&n.matches('button,label.btn'))fix(n);}
 all(document);new MutationObserver(m=>m.forEach(r=>{if(r.type==='characterData'){const b=r.target.parentElement&&r.target.parentElement.closest('button');b&&fix(b);}else{const b=r.target.closest&&r.target.closest('button');if(b&&r.target===b)fix(b);r.addedNodes.forEach(n=>n.nodeType==1&&all(n));}})).observe(document.body,{childList:true,subtree:true,characterData:true});})();
-</script></body>
+</script><script>
+window.centerNote=function(t,sub,ms){const e=document.getElementById('cNote');if(!e)return;e.innerHTML=t+(sub?'<small>'+sub+'</small>':'');e.classList.add('show');clearTimeout(centerNote.t);centerNote.t=setTimeout(()=>e.classList.remove('show'),ms||2200)};
+</script>
+</body>
 </html>
