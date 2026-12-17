@@ -916,7 +916,7 @@ header label.sxBpr select{font-size:.8rem;padding:.2rem 1.4rem .2rem .5rem;borde
 <!-- finestra: aspetto -->
 <div class="modal" id="setModal"><div class="sheet">
   <button class="close" id="setClose">✕</button>
-  <h3 class="setTtl"><svg class="gear" viewBox="0 0 24 24" width="1.25em" height="1.25em" style="vertical-align:-.25em" aria-hidden="true"><path d="M20.35 9.96 L22.88 10.36 L22.88 13.64 L20.35 14.04 L19.35 16.46 L20.85 18.53 L18.53 20.85 L16.46 19.35 L14.04 20.35 L13.64 22.88 L10.36 22.88 L9.96 20.35 L7.54 19.35 L5.47 20.85 L3.15 18.53 L4.65 16.46 L3.65 14.04 L1.12 13.64 L1.12 10.36 L3.65 9.96 L4.65 7.54 L3.15 5.47 L5.47 3.15 L7.54 4.65 L9.96 3.65 L10.36 1.12 L13.64 1.12 L14.04 3.65 L16.46 4.65 L18.53 3.15 L20.85 5.47 L19.35 7.54Z M16 12 A4 4 0 1 0 8 12 A4 4 0 1 0 16 12Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg> Impostazioni <small style="font-size:.7rem;font-weight:600;opacity:.55;margin-left:.4rem">versione 17.12 · 35</small></h3>
+  <h3 class="setTtl"><svg class="gear" viewBox="0 0 24 24" width="1.25em" height="1.25em" style="vertical-align:-.25em" aria-hidden="true"><path d="M20.35 9.96 L22.88 10.36 L22.88 13.64 L20.35 14.04 L19.35 16.46 L20.85 18.53 L18.53 20.85 L16.46 19.35 L14.04 20.35 L13.64 22.88 L10.36 22.88 L9.96 20.35 L7.54 19.35 L5.47 20.85 L3.15 18.53 L4.65 16.46 L3.65 14.04 L1.12 13.64 L1.12 10.36 L3.65 9.96 L4.65 7.54 L3.15 5.47 L5.47 3.15 L7.54 4.65 L9.96 3.65 L10.36 1.12 L13.64 1.12 L14.04 3.65 L16.46 4.65 L18.53 3.15 L20.85 5.47 L19.35 7.54Z M16 12 A4 4 0 1 0 8 12 A4 4 0 1 0 16 12Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg> Impostazioni <small style="font-size:.7rem;font-weight:600;opacity:.55;margin-left:.4rem">versione 17.12 · 37</small></h3>
   <h4>✨ Aspetto</h4>
   <div class="chips" id="modRow"><button class="chip" data-m="1">Moderno</button><button class="chip" data-m="0">Classico</button></div>
   <h4>Tema colori</h4>
@@ -3918,7 +3918,7 @@ function refreshLinkUI(){
 }
 const MIEI_BRANI='https://mega.nz/folder/dhEgFKqD#Xew7qSzl0a2_wfVJJBz3hg';
 function openMyScores(){ openLinkModal(); $('linkIn').value=MIEI_BRANI; openLink(MIEI_BRANI,false); }
-function openLinkModal(){ linkMsg(''); $('linkList').innerHTML=''; refreshLinkUI(); $('linkModal').classList.add('open'); setTimeout(()=>$('linkIn').focus(),100); }
+function openLinkModal(){ linkMsg(''); $('linkList').innerHTML=''; refreshLinkUI(); $('linkModal').classList.add('open'); }   // niente cursore automatico: la tastiera si apre solo toccando la casella
 $('linkBtn').onclick=$('linkBtn2').onclick=openLinkModal;
 $('myBtn').onclick=$('myBtn2').onclick=$('myBtn3').onclick=openMyScores;
 $('linkClose').onclick=()=>$('linkModal').classList.remove('open');
@@ -5017,10 +5017,70 @@ function zipList(b){
   return new TextDecoder().decode(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())};
  return L;
 }
+/* ---------- «Come nel file»: battute per rigo uguali a quelle del file ----------
+   1) a capo scritti nel file (interruzioni, accollature bloccate, MusicXML); 2) dove il file non li scrive, MuseScore li calcola
+   dalla larghezza della pagina: qui si rifà lo stesso conto (pagina, grandezza e durate del file) */
+function fileStyle(d){const st={},rd=x=>{for(const e of x.children)st[e.tagName.toLowerCase()]=e.textContent.trim()};
+ try{const a=d.doc.querySelector('Score > Style');if(a)rd(a)}catch(e){}
+ try{if(d.mss){const a=new DOMParser().parseFromString(d.mss,'text/xml').querySelector('Style');if(a)rd(a)}}catch(e){}
+ const v=parseFloat((d.doc.querySelector('programVersion')||{}).textContent||'')||0,mv=d.kind==='mxl'?4.5:(v||parseFloat((d.doc.querySelector('museScore')||{getAttribute:()=>0}).getAttribute('version'))||4.5);
+ const n=(k,f)=>{const q=parseFloat(st[k.toLowerCase()]);return isFinite(q)?q:f},v3=mv<4;
+ const s={ver:v3?3:mv<4.5?4:4.5,sp:n('Spatium',v3?1.76389:1.75),pw:n('pagePrintableWidth',(v3?190:180)/25.4)*25.4,ms:n('measureSpacing',v3?1.2:1.5),nd:n('minNoteDistance',v3?.25:.5),
+  bn:n('barNoteDistance',v3?1:1.25),nb:n('noteBarDistance',v3?1:1.5),mm:n('minMeasureWidth',v3?5:8),ind:v3||st.enableindentationonfirstsystem==='0'?0:n('firstSystemIndentationValue',5),ly:n('lyricsMinDistance',v3?0:.25),lf:n('lyricsOddFontSize',v3?11:10),hf:n('chordSymbolAFontSize',v3?12:10)};
+ if(d.kind==='mxl'){const g=d.doc.querySelector('defaults'),q=k=>{const e=g&&g.querySelector(k);return e?parseFloat(e.textContent):NaN},mmT=q('scaling > millimeters')/q('scaling > tenths'),pw=q('page-layout > page-width'),l=q('page-margins > left-margin'),r=q('page-margins > right-margin');
+  if(isFinite(mmT)&&mmT>0){s.sp=mmT*10;if(isFinite(pw))s.pw=(pw-(l||0)-(r||0))*mmT}}
+ s.W=s.pw/s.sp;return s}
+function measWidths(d,S){ // larghezze in spazi del rigo
+ const nM=(d.mm||[]).length,HB=(d.harm||[]).slice().sort((a,b)=>a.b-b.b),pt=.3528/S.sp,out=[];
+ const tw=(t,f)=>[...String(t)].reduce((a,c)=>a+(/[iljtfI.,'’!\-]/.test(c)?.3:/[mwMW]/.test(c)?.85:/[A-Z]/.test(c)?.68:.54),0)*f*pt;
+ for(let mi=0;mi<nM;mi++){const A=[];let on=new Set(),end=0,start=Infinity;
+  d.staves.forEach(st=>{const M=st.ms[mi];if(M)M.voices.forEach(v=>v.forEach(it=>{A.push(it);on.add(Math.round(it.s*960));start=Math.min(start,it.s);end=Math.max(end,it.e)}))});
+  on=[...on].sort((a,b)=>a-b).map(x=>x/960);const L=[];
+  on.forEach((t,i)=>{const t2=i+1<on.length?on[i+1]:end,len=Math.max(1/64,t2-t),eq=x=>Math.abs(x-t)<.002,eq2=x=>Math.abs(x-t2)<.002;
+   let nv=0,sh=Infinity,acc=false,dot=false,tx=0,full=true;A.forEach(it=>{if(it.s<=t+.002&&it.e>t+.002)sh=Math.min(sh,it.e-it.s);
+    if(eq(it.s)){if(it.notes.length)nv++;if(!it.full)full=false;if(it.dots)dot=true;if(it.xml&&it.xml.querySelectorAll)it.xml.querySelectorAll('Lyrics > text, lyric > text').forEach(q=>{tx=Math.max(tx,tw(q.textContent,S.lf)+S.ly)})}
+    if(eq2(it.s)&&it.xml&&it.xml.querySelector&&it.xml.querySelector('Accidental, accidental'))acc=true});
+   L.push({v2:nv>d.staves.length,len,sh:Math.min(sh,1e6),acc,dot,tx,full,h:0,t})});
+  const H=HB.filter(h=>h.b>=start-.002&&h.b<end-.002);H.forEach((h,i)=>{if(i+1<H.length){const a=L.findIndex(q=>q.t>=h.b-.002),b=L.findIndex(q=>q.t>=H[i+1].b-.002);if(a>=0&&b>a)L[a].h={n:b-a,w:tw(h.text,S.hf)+.5}}});
+  out.push({L,min:Math.min(...L.map(q=>q.len),4)})}
+ return out}
+const E3={n:.062,bar:.991,v2:.562,ac:1.256,hd:.754,dt:0};   // margini tarati su MuseScore vero
+function segW(S,q,min){ // larghezza naturale e minima di una nota
+ const nh=1.18,v3=S.ver===3,lo=nh+(v3?S.nd+E3.n+(q.v2?E3.v2:0):.35)+(q.acc?(v3?E3.ac:1.2):0)+(q.dot?(v3?E3.dt:.55):0);let w;
+ if(S.ver===3)w=lo*S.ms;
+ else if(S.ver===4.5){const f=x=>Math.pow(S.ms,Math.log2(x));w=(nh+S.nd)*1.5*f(Math.min(q.sh,1e3))*(q.len/q.sh)}
+ else{let m=min;if(q.len/m>=2&&m<.25)m*=2;let str=Math.pow(S.ms,Math.log2(q.len/m));if(m>.25)str*=.4+.6*Math.sqrt(m/.25);w=(nh+1.2*S.nd)*str}
+ return[Math.max(w,lo,q.tx||0),Math.max(lo,q.tx||0)]}
+function rowWidth(S,ws,d,a,b){ // battute a..b (b escluso) su un rigo: [larghezza, spazio comprimibile]
+ const M0=d.staves[0].ms[a],K=Math.abs(M0.key)*(S.ver===3?1:.95),P=a&&d.staves[0].ms[a-1],nP=(d.parts||[]).length,ts=!P||P.ts[0]!==M0.ts[0]||P.ts[1]!==M0.ts[1];
+ let w=.8+2.7+(K?1+K:0)+(ts?1+1.8+2:2.5)-(S.ver===3?S.bn*S.ms:S.bn),sq=0,min=4;
+ if(S.ver!==3&&!a)w+=S.ind;if(nP>1)w+=a?3.5:7;
+ for(let m=a;m<b;m++)min=Math.min(min,ws[m].min);
+ for(let m=a;m<b;m++){const L=ws[m].L;let x=0,z=0;
+  const W=L.map(q=>segW(S,q,min));L.forEach((q,i)=>{if(q.h){let s=0;for(let k=i;k<i+q.h.n;k++)s+=W[k][0];if(s<q.h.w)W[i][0]+=q.h.w-s}});
+  W.forEach(q=>{x+=q[0];z+=q[0]-q[1]});
+  if(S.ver===3)x+=S.bn+S.nb-S.nd+E3.bar+E3.hd/(b-a);else{x+=S.bn+.18;const e=W[W.length-1];if(e)x+=Math.max(0,1.18+S.nb-e[0])}
+  const cm=d.staves[0].ms[m],pm=m&&d.staves[0].ms[m-1];if(m>a&&pm){if(pm.key!==cm.key)x+=Math.abs(cm.key)+1.5;if(pm.ts[0]!==cm.ts[0]||pm.ts[1]!==cm.ts[1])x+=2.8;if(pm.clef!==cm.clef)x+=2.8}
+  w+=Math.max(x,S.mm*(S.ver===3?1:.9));sq+=Math.max(0,z)}
+ return[w,sq]}
+function fileRows(d){const mm=d.mm||[],n=mm.length;if(!n)return null;
+ const hard=new Set([n]),lock=[];
+ if(d.kind==='mxl'){mm.forEach((m,i)=>{const p=kids(m,'print')[0];if(p&&i&&(p.getAttribute('new-system')==='yes'||p.getAttribute('new-page')==='yes'))hard.add(i)})}
+ else{const id={};mm.forEach((m,i)=>{const e=kt(m,'eid');if(e)id[e]=i;if(kids(m,'LayoutBreak').some(b=>/^(line|page|section)$/.test(kt(b,'subtype'))))hard.add(i+1);
+   for(let x=m.nextElementSibling;x&&x.tagName!=='Measure';x=x.nextElementSibling)if(/^(VBox|TBox|FBox)$/.test(x.tagName))hard.add(i+1)});
+  d.doc.querySelectorAll('SystemLocks > systemLock').forEach(l=>{const a=id[kt(l,'startMeasure')],b=id[kt(l,'endMeasure')];if(a!=null&&b!=null&&b>=a){hard.add(a);hard.add(b+1);lock[a]=b+1}})}
+ const cut=[...hard].filter(x=>x>0&&x<=n).sort((a,b)=>a-b),rows=[];let exact=true,S=null,ws=null;
+ const fits=(a,b,tol)=>{if(!S){S=fileStyle(d);ws=measWidths(d,S)}const[w,q]=rowWidth(S,ws,d,a,b);return w<=S.W*tol+(S.ver===4?.3*q:0)};
+ let a=0;for(const c of cut){const explicit=c<n;
+  if(lock[a]===c||c-a===1){rows.push(c-a);a=c;continue}
+  let whole=false;try{whole=fits(a,c,explicit||rows.length&&c-a<=Math.max(...rows)?1.35:1)}catch(e){whole=explicit}
+  if(whole){rows.push(c-a);a=c;continue}
+  exact=false;while(a<c){let b=a+1;try{while(b<c&&fits(a,b+1,1))b++}catch(e){b=Math.min(c,a+4)}rows.push(b-a);a=b}}
+ rows.exact=exact;return rows}
 async function openBytes(b,fname){
  if(b[0]===0x50&&b[1]===0x4b){
   const L=zipList(b);let e=L.find(x=>/\.mscx$/i.test(x.name)&&!x.name.includes('/'))||L.find(x=>/\.mscx$/i.test(x.name));
-  if(e)return parse(await L.get(e),fname);
+  if(e){const d=parse(await L.get(e),fname),q=L.find(x=>/score_style\.mss$/i.test(x.name)&&!/^Excerpts/i.test(x.name));if(q)try{const t=await L.get(q);d.mss=typeof t==='string'?t:new TextDecoder().decode(t)}catch(x){}return d}
   const c=L.find(x=>x.name==='META-INF/container.xml');let fp=null;
   if(c){const d=new DOMParser().parseFromString(await L.get(c),'text/xml');fp=d.querySelector('rootfile')?.getAttribute('full-path')}
   e=L.find(x=>x.name===fp)||L.find(x=>/\.(musicxml|xml)$/i.test(x.name)&&!/^META-INF/.test(x.name));
@@ -5208,7 +5268,7 @@ function load(d){
  const gi=parts.map((p,i)=>i).filter(i=>['chitarra','chitelet'].includes(parts[i].inst)||/guit|chitar/i.test(parts[i].name)).slice(0,2);if(!gi.length)gi.push(0);
  parts.forEach((p,i)=>{p.vol=.8;p.mute=false;p.show=!d.auto||gi.includes(i);p.col=COLORS[i%COLORS.length];p.g=null});
  let CT={};try{CT=JSON.parse(localStorage.getItem('ss_tit')||'{}')}catch(e){}score.otitle=d.title;score.title=CT[d.title]||d.title;$('title').textContent=score.title;$('stitle').textContent=score.title;$('err').textContent='';
- score.doc=d.doc;score.kind=d.kind;score.mm=d.mm;score.frows=(()=>{const mm=d.mm||[],st=[0];mm.forEach((m,i)=>{if(d.kind==='mxl'){const p=kids(m,'print')[0];if(p&&i>0&&(p.getAttribute('new-system')==='yes'||p.getAttribute('new-page')==='yes'))st.push(i)}else if(kids(m,'LayoutBreak').some(b=>/line|page/.test(kt(b,'subtype')))&&i+1<mm.length)st.push(i+1)});return st.length>1?st.map((x,k)=>(st[k+1]??mm.length)-x):null})();
+ score.doc=d.doc;score.kind=d.kind;score.mm=d.mm;score.frows=null;try{score.frows=fileRows(d)}catch(e){}syncBpr();
  renderParts();upd();renderSheet();
  if(d.auto&&gi.length===2)askGuitar(gi);
 }
@@ -5350,8 +5410,13 @@ function drawFace(c,x,y,r,t){const D='#1d2340',Yl='#ffc93c';c.save();c.lineCap='
  c.restore()}
 function paintBall(){const c=$('ball');if(!c)return;const S=30,k=3;c.width=S*k;c.height=S*k;const x=c.getContext('2d');x.scale(k,k);x.clearRect(0,0,S,S);if(face!=='none')drawFace(x,S/2,S/2+1,S*.36,face)}
 let lastRows=[],brkEdit=false,BRK={};try{BRK=JSON.parse(localStorage.getItem('ss_rowc')||'{}')}catch(e){}
-const rowsFor=()=>{const a=score&&BRK[score.otitle];return a&&a.length?a:null};
-const setRows=a=>{BRK[score.otitle]=a;try{localStorage.setItem('ss_rowc',JSON.stringify(BRK))}catch(e){}renderSheet()};
+// «A capo miei» (fatti a mano) sono una scelta a parte: «Come nel file» segue sempre e solo il file
+let BRKON={};try{BRKON=JSON.parse(localStorage.getItem('ss_rowon')||'{}')}catch(e){}
+const hasRows=()=>{const a=score&&BRK[score.otitle];return a&&a.length?a:null};
+const rowsFor=()=>score&&BRKON[score.otitle]?hasRows():null;
+const rowsOn=v=>{if(!score)return;if(v)BRKON[score.otitle]=1;else delete BRKON[score.otitle];try{localStorage.setItem('ss_rowon',JSON.stringify(BRKON))}catch(e){}};
+function syncBpr(){const S=$('bpr');if(!S)return;let o=S.querySelector('option[value="-2"]');if(hasRows()){if(!o){o=document.createElement('option');o.value='-2';o.textContent='A capo miei';S.appendChild(o)}}else if(o)o.remove();S.value=rowsFor()?'-2':String(bpr)}
+const setRows=a=>{BRK[score.otitle]=a;rowsOn(true);syncBpr();try{localStorage.setItem('ss_rowc',JSON.stringify(BRK))}catch(e){}renderSheet()};
 let tl=[],boxes=[],act=new Set(),lastRow=-1,lastW=0,RS=null,recOn=false,snapBuild=null;
 const RK={treble:'b/4',bass:'d/3',alto:'c/4',tenor:'a/3',percussion:'b/4'};
 const KN=['Cb','Gb','Db','Ab','Eb','Bb','F','C','G','D','A','E','B','F#','C#'];
@@ -5380,7 +5445,8 @@ function renderSheet(){
  const ws=[];for(let mi=0;mi<nM;mi++){let c=0;VS.forEach(st=>{const M=st.ms[mi];if(M){const T=new Set();M.voices.forEach(v=>v.forEach(it=>T.add(Math.round(it.s*1e3))));c=Math.max(c,T.size)}});ws.push(Math.max(120,70+(lblMode==='none'?34:Math.max(36,44*LK()))*c)*spF)}
  const modW=mi=>45+Math.abs(VS[0].ms[mi].key)*10+(mi===0?30:0);
  const rows=[];let row=[],used=0;
- const CR=rowsFor()||(bpr<0&&score.frows)||null;let m0=0;
+ const MR=rowsFor();let CR=MR||(bpr<0&&score.frows)||null,m0=0;
+ if(MR&&bpr<0&&score.frows){let t=MR.reduce((a,b)=>a+b,0),q=0;CR=MR.slice();for(const c of score.frows){q+=c;if(q>t){CR.push(q-t);t=q}}}   // dopo i tuoi a capo riprende quelli del file
  if(CR){for(const c of CR){if(m0>=nM)break;const k=Math.max(1,Math.min(c,nM-m0));rows.push([...Array(k).keys()].map(q=>m0+q));m0+=k}}
  if(bpr>0)for(let i=m0;i<nM;i+=bpr)rows.push([...Array(Math.min(bpr,nM-i)).keys()].map(k=>i+k));
  else{ // Automatico: righi equilibrati, MAI una battuta da sola su un rigo (se c'è più di una battuta)
@@ -5392,11 +5458,11 @@ function renderSheet(){
     if(best[a]+c<best[b]){best[b]=best[a]+c;from[b]=a}}
   const cut=[];for(let b=n;b>0;b=from[b])cut.unshift([from[b],b]);
   cut.forEach(([a,b])=>rows.push([...Array(b-a).keys()].map(k=>m0+a+k)))}
-{const fileMode=bpr<0&&CR&&CR===score.frows;   // «come nel file»: zoom automatico perché ogni rigo abbia le battute del file
+{const fileMode=bpr<0&&CR;   // «come nel file»: zoom automatico perché ogni rigo abbia le battute del file
   if(fileMode){if(szUser==null)szUser=sz;let need=0;rows.forEach(R=>{let w=modW(R[0]);R.forEach(mi=>w+=ws[mi]);need=Math.max(need,w)});
    const fit=Math.max(.3,Math.min(szUser,W/(need+32)));if(Math.abs(fit-sz)>.01){sz=fit;syncP();return renderSheet()}}
   else if(szUser!=null){sz=szUser;szUser=null;syncP();return renderSheet()}}
-if((CR&&!(bpr<0&&CR===score.frows))||bpr>0){const av=LW-32,out=[];rows.forEach(R=>{let cr=[],u=0;R.forEach(mi=>{const w=ws[mi]+(cr.length?0:modW(mi));if(cr.length&&u+w>av){out.push(cr);cr=[mi];u=ws[mi]+modW(mi)}else{cr.push(mi);u+=w}});if(cr.length)out.push(cr)});rows.length=0;rows.push(...out)}
+if((CR&&bpr>=0)||bpr>0){const av=LW-32,out=[];rows.forEach(R=>{let cr=[],u=0;R.forEach(mi=>{const w=ws[mi]+(cr.length?0:modW(mi));if(cr.length&&u+w>av){out.push(cr);cr=[mi];u=ws[mi]+modW(mi)}else{cr.push(mi);u+=w}});if(cr.length)out.push(cr)});rows.length=0;rows.push(...out)}
  lastRows=rows;
  if(brkEdit){const C=rowsFor()||[];$('brkrows').innerHTML=rows.map((R,i)=>`<div class="brow${i<C.length?' fix':''}"><span>Rigo ${i+1}</span><button data-r="${i}" data-d="-1" aria-label="Una battuta in meno">−</button><b>${R.length}</b><button data-r="${i}" data-d="1" aria-label="Una battuta in più">+</button><small>battute ${R[0]+1}–${R[R.length-1]+1}</small></div>`).join('')}
  const yo=[];let yy=0;VS.forEach((st,si)=>{if(si&&st.pi!==VS[si-1].pi)yy+=34;yo.push(yy);yy+=SH});const X0=S>1?22:10,PN=[];
@@ -5555,7 +5621,7 @@ $('pz').oninput=e=>{sz=e.target.value/100;if(szUser!=null)szUser=sz;sv('ss_sz',s
 $('pb').oninput=e=>{spF=e.target.value/100;sv('ss_sp',spF);later()};
 $('pr').oninput=e=>{rgF=e.target.value/100;sv('ss_rg',rgF);later()};
 $('ph').oninput=e=>{shH=+e.target.value;sv('ss_sh',shH);$('sheet').style.height=shH+'vh'};
-syncP();$('bpr').value=String(bpr);$('ballo').value=face;$('ball').hidden=!ballOn;paintBall();$('ballo').onchange=e=>{face=e.target.value;ballOn=face!=='none';sv('ss_face',face);$('ball').hidden=!ballOn;paintBall()};$('bpr').onchange=e=>{bpr=+e.target.value;sv('ss_bpr',bpr);renderSheet()};
+syncP();$('bpr').value=String(bpr);$('ballo').value=face;$('ball').hidden=!ballOn;paintBall();$('ballo').onchange=e=>{face=e.target.value;ballOn=face!=='none';sv('ss_face',face);$('ball').hidden=!ballOn;paintBall()};$('bpr').onchange=e=>{const v=+e.target.value;if(v===-2)rowsOn(true);else{rowsOn(false);bpr=v;sv('ss_bpr',bpr)}renderSheet()};
 let moved=[],fsz=0,phone=false,lastRowH=0;
 function enterFs(){const st=$('stage');if(st.classList.contains('fs'))return;
  moved=['ctrl','spd','lblw','prop','recp','recbar','gmod'].map(id=>{const e=$(id),r={e,p:e.parentNode,n:e.nextSibling};if(['recp','recbar','gmod'].includes(id))st.appendChild(e);else if(id==='lblw'||id==='prop')$('fssetin').appendChild(e);else $('bar').insertBefore(e,$('fsset'));return r});$('fsset').open=false;{const mvf=(e,p,b)=>{moved.push({e,p:e.parentNode,n:e.nextSibling});p.insertBefore(e,b)};mvf(G('fretRow'),st,st.querySelector('.fzoom'));mvf($('brkhint'),st,$('sheet'));mvf(G('sxRow'),$('bar'),$('fsset'));fsz=sz;sz=1;syncP();$('bar').classList.add('min');$('fsm').textContent='Più comandi'}
@@ -5605,8 +5671,9 @@ function chordIn(a,b){const w=new Map();
  for(let n=3;n<=all.length;n++){const sub=all.slice(0,n);if(new Set(sub.map(q=>q.p%12)).size<3)continue;const c=chordName(sub);if(c&&!/^[^/]*5$/.test(c))return c}
  return null}
 function xAt(B,t){const P=B.pts;if(!P||!P.length)return B.x+20;if(t<=P[0][0])return P[0][1];for(let j=0;j<P.length-1;j++)if(t<P[j+1][0])return P[j][1]+(t-P[j][0])/((P[j+1][0]-P[j][0])||1)*(P[j+1][1]-P[j][1]);return P[P.length-1][1]}
+function boxIn(svg,tx,K){let b=tx.getBBox();const o=(parseFloat(svg.getAttribute('width'))||1e9)/sz-2-(b.x+b.width+5*K);if(o<0){tx.setAttribute('x',(+tx.getAttribute('x')||0)+o);b=tx.getBBox()}return b}   // la sigla non esce mai dal foglio
 function chordBox(svg,x,y,ch,key){const K=LK(),tx=svgEl(svg,'text',{x,y,class:'cht','text-anchor':'start','font-weight':'800','data-ck':key,'data-auto':ch,style:'cursor:pointer;font-size:'+15*K+'px'},ch);
- try{const b=tx.getBBox(),r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',b.x-5*K);r.setAttribute('y',b.y-2.5*K);r.setAttribute('width',b.width+10*K);r.setAttribute('height',b.height+5*K);r.setAttribute('rx',4*K);r.setAttribute('class','chbox');r.setAttribute('data-ck',key);svg.insertBefore(r,tx)}catch(e){}}
+ try{const b=boxIn(svg,tx,K),r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',b.x-5*K);r.setAttribute('y',b.y-2.5*K);r.setAttribute('width',b.width+10*K);r.setAttribute('height',b.height+5*K);r.setAttribute('rx',4*K);r.setAttribute('class','chbox');r.setAttribute('data-ck',key);svg.insertBefore(r,tx)}catch(e){}}
 function drawAllChords(svg,groups,topSi){const K=LK();let last=null,lastRi=-1;
  const rowTop=new Map();groups.forEach(g=>{if(g.si===topSi&&g.B){const r=g.B.ri;rowTop.set(r,Math.min(rowTop.get(r)??1e9,g.top))}});
  boxes.slice().sort((a,b)=>a.s-b.s).forEach(B=>{const M=(score.staves[0]&&score.staves[0].ms[B.mi])||{};const ts=M.ts||[4,4];
@@ -5633,7 +5700,7 @@ function drawLabels(svg,groups){const CE=chAll()[score.otitle]||{};
    if(ch&&(E||ch!==last||mi!==lastMi)){const K=LK();lastMi=mi;   // si ripete a ogni battuta nuova
     const rowTop=Math.min(...groups.filter(o=>o.si===topSi&&o.l0===g.l0).map(o=>o.top));   // stessa altezza per tutto il rigo
     const tx=svgEl(svg,'text',{x:g.x-6+4*K,y:rowTop-9*K,class:'cht','text-anchor':'start','font-weight':'800','data-ck':g.k,'data-auto':ch,style:'cursor:pointer;font-size:'+15*K+'px'},ch);
-    try{const b=tx.getBBox(),r=document.createElementNS('http://www.w3.org/2000/svg','rect');   // riquadro sottile intorno alla sigla
+    try{const b=boxIn(svg,tx,K),r=document.createElementNS('http://www.w3.org/2000/svg','rect');   // riquadro sottile intorno alla sigla
      r.setAttribute('x',b.x-5*K);r.setAttribute('y',b.y-2.5*K);r.setAttribute('width',b.width+10*K);r.setAttribute('height',b.height+5*K);r.setAttribute('rx',4*K);r.setAttribute('class','chbox');r.setAttribute('data-ck',g.k);svg.insertBefore(r,tx)}catch(e){}
     last=ch}
    else if(ch)last=ch}
@@ -5853,7 +5920,7 @@ $('stitle').addEventListener('blur',e=>{if(!score)return;const t=e.target.textCo
  try{const CT=JSON.parse(localStorage.getItem('ss_tit')||'{}');if(t===score.otitle)delete CT[score.otitle];else CT[score.otitle]=t;localStorage.setItem('ss_tit',JSON.stringify(CT))}catch(x){}});
 const setBrk=v=>{brkEdit=v;if(v)setTimeout(renderSheet,0);$('brk').setAttribute('aria-pressed',v);$('brkhint').hidden=!v;$('sheet').classList.toggle('brkedit',v)};
 $('brk').onclick=()=>setBrk(!brkEdit);$('brkok').onclick=()=>setBrk(false);
-$('brkr').onclick=()=>{if(score){delete BRK[score.otitle];try{localStorage.setItem('ss_rowc',JSON.stringify(BRK))}catch(e){}renderSheet()}};
+$('brkr').onclick=()=>{if(score){delete BRK[score.otitle];rowsOn(false);syncBpr();try{localStorage.setItem('ss_rowc',JSON.stringify(BRK))}catch(e){}renderSheet()}};
 $('brkrows').onclick=e=>{const b=e.target.closest('[data-r]');if(!b||!score)return;const r=+b.dataset.r,d=+b.dataset.d,C=lastRows.map(R=>R.length),v=Math.max(1,C[r]+d);setRows([...C.slice(0,r),v])};
 /* ---------- esporta ---------- */
 {const enc=new TextEncoder();
