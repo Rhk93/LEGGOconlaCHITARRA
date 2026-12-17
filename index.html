@@ -530,6 +530,8 @@ body.sxMode .sx #s-ctrl{position:relative;z-index:6;margin-top:-2.3rem!important
 body.sxMode .sx #s-ctrl .prog,body.sxMode .sx #s-ctrl input,body.sxMode .sx #s-ctrl .time{pointer-events:auto}
 body.sxMode .sx #s-ctrl .prog{background:transparent!important;box-shadow:none!important;border:0!important}
 body.sxMode .sx #s-ctrl .time{text-shadow:0 0 3px #fff,0 0 6px #fff}
+/* ＋ − del manico sempre in fondo a destra, il manico resta al centro */
+#fretRow #fretSide{order:9;margin-left:0}#fretRow #fretWrap{margin:0 auto}
 /* schermo intero: barra sottile sotto il manico (mai coperta) e pulsanti sempre toccabili */
 body.sxMode .sx #s-stage.fs #s-ctrl{margin:0!important;min-height:0;padding:0!important;pointer-events:auto}
 body.sxMode .sx #s-stage.fs{gap:4px;padding-bottom:max(4px,env(safe-area-inset-bottom))}
@@ -914,7 +916,7 @@ header label.sxBpr select{font-size:.8rem;padding:.2rem 1.4rem .2rem .5rem;borde
 <!-- finestra: aspetto -->
 <div class="modal" id="setModal"><div class="sheet">
   <button class="close" id="setClose">✕</button>
-  <h3 class="setTtl"><svg class="gear" viewBox="0 0 24 24" width="1.25em" height="1.25em" style="vertical-align:-.25em" aria-hidden="true"><path d="M20.35 9.96 L22.88 10.36 L22.88 13.64 L20.35 14.04 L19.35 16.46 L20.85 18.53 L18.53 20.85 L16.46 19.35 L14.04 20.35 L13.64 22.88 L10.36 22.88 L9.96 20.35 L7.54 19.35 L5.47 20.85 L3.15 18.53 L4.65 16.46 L3.65 14.04 L1.12 13.64 L1.12 10.36 L3.65 9.96 L4.65 7.54 L3.15 5.47 L5.47 3.15 L7.54 4.65 L9.96 3.65 L10.36 1.12 L13.64 1.12 L14.04 3.65 L16.46 4.65 L18.53 3.15 L20.85 5.47 L19.35 7.54Z M16 12 A4 4 0 1 0 8 12 A4 4 0 1 0 16 12Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg> Impostazioni <small style="font-size:.7rem;font-weight:600;opacity:.55;margin-left:.4rem">versione 17.12 · 32</small></h3>
+  <h3 class="setTtl"><svg class="gear" viewBox="0 0 24 24" width="1.25em" height="1.25em" style="vertical-align:-.25em" aria-hidden="true"><path d="M20.35 9.96 L22.88 10.36 L22.88 13.64 L20.35 14.04 L19.35 16.46 L20.85 18.53 L18.53 20.85 L16.46 19.35 L14.04 20.35 L13.64 22.88 L10.36 22.88 L9.96 20.35 L7.54 19.35 L5.47 20.85 L3.15 18.53 L4.65 16.46 L3.65 14.04 L1.12 13.64 L1.12 10.36 L3.65 9.96 L4.65 7.54 L3.15 5.47 L5.47 3.15 L7.54 4.65 L9.96 3.65 L10.36 1.12 L13.64 1.12 L14.04 3.65 L16.46 4.65 L18.53 3.15 L20.85 5.47 L19.35 7.54Z M16 12 A4 4 0 1 0 8 12 A4 4 0 1 0 16 12Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg> Impostazioni <small style="font-size:.7rem;font-weight:600;opacity:.55;margin-left:.4rem">versione 17.12 · 35</small></h3>
   <h4>✨ Aspetto</h4>
   <div class="chips" id="modRow"><button class="chip" data-m="1">Moderno</button><button class="chip" data-m="0">Classico</button></div>
   <h4>Tema colori</h4>
@@ -3570,7 +3572,15 @@ $('loopBtn').onclick=()=>{S.loop=!S.loop;save();$('loopBtn').classList.toggle('o
 $('ovBtn').onclick=()=>{S.showOv=!S.showOv;save();$('ovBtn').classList.toggle('on',S.showOv);if(S.showOv&&loaded&&!scanned)scanScore();drawOverlay();};
 $('playBtn').onclick=()=>playing?pause():play();
 $('stopBtn').onclick=()=>stop();
-function setPlayUI(){ if(!!S.onlyNeck!==!!playing) setOnlyNeck(!!playing);const t=playing?'⏸':'▶';$('playBtn').textContent=t;$('qPlay').classList.toggle('on',playing); if(document.body.classList.contains('isPlaying')!==!!playing){ const go=()=>{ document.body.classList.toggle('isPlaying',playing); if(!playing) $('quickBar').classList.remove('show'); setTimeout(()=>{ applyPanelH(); if(S.lens) lensDraw(); },50); };
+// schermo sempre acceso finché l'app è aperta (l'app Android e quella per computer lo fanno anche da sole)
+let wkL=null, wkBusy=false;
+async function keepAwake(){ if(!navigator.wakeLock||wkL||wkBusy||document.visibilityState!=='visible') return; wkBusy=true;
+  try{ const l=await navigator.wakeLock.request('screen'); if(!l.released){ wkL=l; l.addEventListener('release',()=>{ if(wkL===l) wkL=null; }); } }catch(e){}
+  wkBusy=false; }
+keepAwake();
+document.addEventListener('visibilitychange',keepAwake);
+document.addEventListener('pointerup',keepAwake,true); document.addEventListener('keydown',keepAwake,true);   // alcuni browser lo permettono solo dopo il primo tocco
+function setPlayUI(){ keepAwake(); if(!!S.onlyNeck!==!!playing) setOnlyNeck(!!playing);const t=playing?'⏸':'▶';$('playBtn').textContent=t;$('qPlay').classList.toggle('on',playing); if(document.body.classList.contains('isPlaying')!==!!playing){ const go=()=>{ document.body.classList.toggle('isPlaying',playing); if(!playing) $('quickBar').classList.remove('show'); setTimeout(()=>{ applyPanelH(); if(S.lens) lensDraw(); },50); };
   if(playing) go(); else setTimeout(go,180); }   /* dopo pausa/stop la barra intera torna quando il tocco è finito */ $('miniPlay').textContent=t;$('hPlay').textContent=t;}
 $('miniPlay').onclick=$('hPlay').onclick=()=>playing?pause():play();
 $('hStop').onclick=()=>stop();
@@ -4482,7 +4492,7 @@ function miniHand(){
   const hgt=sv.getBoundingClientRect().height, W=150;
   m.setAttribute('viewBox',(RHX-W/2)+' 0 '+W+' '+VBH);
   m.style.height=hgt+'px'; m.style.width=(W/VBH*hgt)+'px';
-  m.style.background=(GSTY[S.gsty]||GSTY.sunburst).tp[1]; m.style.top=fw.offsetTop+'px'; m.style.display='block';
+  m.style.background=(GSTY[S.gsty]||GSTY.sunburst).tp[1]; m.style.top=fw.offsetTop+'px'; m.style.right=Math.max(0,$('fretRow').clientWidth-fw.offsetLeft-fw.offsetWidth)+'px'; m.style.display='block';
 }
 function fretLayout(){
   const fw=$('fretWrap'), svg=$('fret'), cw=Math.max(200,($('fretRow').clientWidth||360)-$('fretSide').offsetWidth-8);
@@ -4495,6 +4505,7 @@ function fretLayout(){
     w=Math.min(cw,avail*VBW/VBH);
     w=Math.max(Math.min(cw,360),w);
   }else w=Math.min(Math.max(cw,680),1000);
+  if(SX.on||loaded) w=Math.min(w,Math.max(330,Math.min(window.innerHeight*0.2,170)*VBW/VBH));   // di default la precedenza è dello spartito: manico contenuto (＋ − per ingrandirlo)
   svg.style.width=Math.round(w*fretK())+'px';
   $('fretFit').classList.toggle('on',!!S.fretFit);
   fsFret();   // a schermo intero il manico non cambia misura quando si preme ▶
@@ -4922,7 +4933,7 @@ function sxShow(ms,chord){
   if(anim) handsChord(fr);
 }
 function fsFret(){ const st=$('s-stage'); if(!st||!st.classList.contains('fs')) return; const sv=$('fret'), vb=sv.viewBox.baseVal, r=(vb&&vb.height)?vb.width/vb.height:4;
-  sv.style.width=Math.round(Math.max(260,Math.min(window.innerWidth-110,Math.min(window.innerHeight*0.32,240)*r))*fretK())+'px'; }
+  sv.style.width=Math.round(Math.max(260,Math.min(window.innerWidth-110,Math.min(window.innerHeight*0.26,170)*r))*fretK())+'px'; }
 window.addEventListener('resize',()=>setTimeout(fsFret,60));
 let fretIm=null, fretBusy=false, fretT=0;
 function fretImg(){ const t=performance.now(); if(!fretBusy&&t-fretT>80){ fretT=t; fretBusy=true; const sv=$('fret'), vb=sv.viewBox.baseVal;
